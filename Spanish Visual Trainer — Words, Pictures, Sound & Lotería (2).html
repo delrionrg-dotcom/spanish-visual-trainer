@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#162235" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Spanish Visual Trainer — Words, Pictures, Sound &amp; Lotería</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #fdf8ee;
+      color: #162235;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-pop {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .card-pop:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+  <div class="max-w-4xl mx-auto px-4 pt-4 sm:px-6 sm:pt-6">
+    <!-- Top App Bar -->
+    <header class="flex items-center justify-between gap-2 mb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-amber-400 font-extrabold text-sm">ES</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Spanish Visual Trainer</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pictures, Spanish &amp; English matching, Lotería, sound &amp; Latin roots</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="soundToggleBtn" class="px-3 py-1.5 rounded-full border border-amber-300 bg-white hover:bg-amber-50 text-xs font-bold text-slate-800 transition">
+          🔊 Sound: On
+        </button>
+        <div id="totalMasteredBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+          0 / 40 Mastered
+        </div>
+      </div>
+    </header>
+
+    <!-- Deck Selector -->
+    <div class="flex flex-wrap gap-2 mb-4" id="deckTabs"></div>
+
+    <!-- Mode Bar & Progress -->
+    <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-3 sm:p-4 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="modeCardsBtn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition"></button>
+        <button id="modeMcBtn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition"></button>
+        <button id="modeMatchBtn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition"></button>
+        <button id="modeLoteriaBtn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition"></button>
+      </div>
+      <div class="flex items-center justify-between sm:justify-end gap-3">
+        <div class="flex items-center gap-2">
+          <span id="deckProgressText" class="text-xs sm:text-sm font-semibold text-slate-700">0 / 8</span>
+          <div class="w-24 h-2.5 bg-amber-100 rounded-full overflow-hidden">
+            <div id="deckProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="resetDeckBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Reset Deck
+        </button>
+      </div>
+    </div>
+
+    <!-- Main View -->
+    <main id="appContainer"></main>
+
+    <!-- Mastered List -->
+    <section id="masteredSection" class="mt-6 hidden">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Mastered in This Deck</h2>
+      <div id="masteredGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+  </div>
+
+  <script>
+    const DECKS = [
+      {
+        key: "everyday",
+        label: "Everyday (8)",
+        title: "Everyday Items",
+        items: [
+          { id: "llaves", es: "las llaves", phonetic: "lahs YAH-behs", en: "the keys", origin: "Latin: clavis (key)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="24" r="10" fill="#fbbf24"/><circle cx="22" cy="24" r="4" fill="#fdf8ee"/><path d="M30 30l20 20M42 42l5-5M46 46l5-5" stroke="#b45309" stroke-width="3.5"/></svg>` },
+          { id: "cartera", es: "la cartera", phonetic: "lah kahr-TEH-rah", en: "the wallet", origin: "Latin: charta (paper, document)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="10" y="18" width="44" height="30" rx="5" fill="#92400e"/><rect x="38" y="28" width="18" height="10" rx="3" fill="#d97706"/><circle cx="44" cy="33" r="2" fill="#fef3c7"/></svg>` },
+          { id: "telefono", es: "el teléfono", phonetic: "ehl teh-LEH-foh-noh", en: "the phone", origin: "Greek/Latin: tele (far) + phone (voice)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="20" y="8" width="24" height="48" rx="4" fill="#334155"/><rect x="23" y="14" width="18" height="34" rx="1" fill="#38bdf8"/><circle cx="32" cy="52" r="2" fill="#94a3b8"/></svg>` },
+          { id: "lentes", es: "los lentes", phonetic: "lohs LEHN-tehs", en: "the glasses", origin: "Latin: lens, lentis (lentil-shaped)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5"><circle cx="20" cy="34" r="10" fill="#e0f2fe"/><circle cx="44" cy="34" r="10" fill="#e0f2fe"/><path d="M30 34h4M10 32l-4-6M54 32l4-6" stroke-linecap="round"/></svg>` },
+          { id: "reloj", es: "el reloj", phonetic: "ehl reh-LOH", en: "the watch", origin: "Latin: horologium (hour-teller)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5"><path d="M24 8h16v10H24zM24 46h16v10H24z" fill="#78350f"/><circle cx="32" cy="32" r="15" fill="#f8fafc"/><path d="M32 23v9l6 4" stroke-linecap="round"/></svg>` },
+          { id: "mochila", es: "la mochila", phonetic: "lah moh-CHEE-lah", en: "the backpack", origin: "Basque/Spanish: motxil (knapsack)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M18 22a14 14 0 0128 0v28H18V22z" fill="#0d9488"/><rect x="23" y="32" width="18" height="14" rx="2" fill="#f59e0b"/><path d="M26 14a6 6 0 0112 0"/></svg>` },
+          { id: "cargador", es: "el cargador", phonetic: "ehl kahr-gah-DOR", en: "the charger", origin: "Latin: carricare (to load)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"><rect x="20" y="20" width="24" height="22" rx="4" fill="#475569"/><path d="M26 12v8M38 12v8M32 42v12" stroke-width="3"/></svg>` },
+          { id: "botella", es: "la botella de agua", phonetic: "lah boh-TEH-yah deh AH-gwah", en: "the water bottle", origin: "Late Latin: butticula (bottle) + aqua (water)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="26" y="10" width="12" height="6" rx="1" fill="#0284c7"/><path d="M24 16h16l4 10v28H20V26l4-10z" fill="#bae6fd"/></svg>` }
+        ]
+      },
+      {
+        key: "tools",
+        label: "Tools (8)",
+        title: "Tools & Hardware",
+        items: [
+          { id: "martillo", es: "el martillo", phonetic: "ehl mahr-TEE-yoh", en: "the hammer", origin: "Latin: martellus (hammer)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16h22l6 6-4 4-6-6H18v-4z" fill="#94a3b8"/><path d="M26 20v32" stroke="#92400e" stroke-width="5"/></svg>` },
+          { id: "destornillador", es: "el destornillador", phonetic: "ehl dehs-tor-nee-yah-DOR", en: "the screwdriver", origin: "Latin: tornare (to turn)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"><path d="M32 10v22" stroke="#64748b" stroke-width="3"/><rect x="26" y="32" width="12" height="22" rx="4" fill="#ea580c"/></svg>` },
+          { id: "llave", es: "la llave inglesa", phonetic: "lah YAH-beh een-GLEH-sah", en: "the wrench", origin: "Latin: clavis (key)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M40 12a10 10 0 00-10 14L14 42a5 5 0 007 7l16-16a10 10 0 0014-10l-6 6-5-5 6-6z" fill="#cbd5e1"/></svg>` },
+          { id: "alicates", es: "los alicates", phonetic: "lohs ah-lee-KAH-tehs", en: "the pliers", origin: "Arabic: al-laqqāṭ (tongs, via Spanish)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"><path d="M26 12l6 16 6-16M22 52l10-24 10 24" stroke="#dc2626" stroke-width="4"/><circle cx="32" cy="28" r="4" fill="#94a3b8"/></svg>` },
+          { id: "cinta", es: "la cinta métrica", phonetic: "lah SEEN-tah MEH-tree-kah", en: "the tape measure", origin: "Latin: cincta (band) + metricus (measure)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><circle cx="26" cy="34" r="16" fill="#eab308"/><circle cx="26" cy="34" r="7" fill="#334155"/><path d="M26 50h28v-6H38" fill="#fde047"/></svg>` },
+          { id: "taladro", es: "el taladro", phonetic: "ehl tah-LAH-droh", en: "the drill", origin: "Late Latin: taratrum (borer)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M14 20h26v12H14z" fill="#0d9488"/><path d="M40 24h14M20 32l-4 18h10l4-18" fill="#115e59"/></svg>` },
+          { id: "sierra", es: "la sierra", phonetic: "lah SYEH-rrah", en: "the saw", origin: "Latin: serra (saw)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M18 36l32-20 4 6-30 22z" fill="#cbd5e1"/><rect x="10" y="34" width="12" height="14" rx="3" fill="#d97706"/></svg>` },
+          { id: "caja", es: "la caja de herramientas", phonetic: "lah KAH-hah deh eh-rrah-MYEHN-tahs", en: "the toolbox", origin: "Latin: capsa (box) + ferramenta (iron tools)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="10" y="24" width="44" height="26" rx="3" fill="#dc2626"/><path d="M24 24v-6h16v6M10 34h44" /></svg>` }
+        ]
+      },
+      {
+        key: "kitchen",
+        label: "Kitchen (8)",
+        title: "Kitchen & Cooking",
+        items: [
+          { id: "cuchillo", es: "el cuchillo", phonetic: "ehl koo-CHEE-yoh", en: "the knife", origin: "Latin: cultellus (little knife)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 10L18 38l8 8L54 18c2-2 2-6 0-8s-6-2-8 0z" fill="#cbd5e1"/><path d="M18 38l-8 8c-2 2-2 5 0 7s5 2 7 0l9-9" fill="#92400e"/></svg>` },
+          { id: "tenedor", es: "el tenedor", phonetic: "ehl teh-neh-DOR", en: "the fork", origin: "Latin: tenere (to hold)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v14c0 5 4 8 10 8s10-3 10-8V10M28 10v14M36 10v14M32 32v22" stroke="#475569" stroke-width="3"/></svg>` },
+          { id: "cuchara", es: "la cuchara", phonetic: "lah koo-CHAH-rah", en: "the spoon", origin: "Latin: cochlear (spoon)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="20" rx="10" ry="13" fill="#e2e8f0"/><path d="M32 33v21" stroke-width="4"/></svg>` },
+          { id: "plato", es: "el plato", phonetic: "ehl PLAH-toh", en: "the plate", origin: "Latin: plattus (flat)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5"><circle cx="32" cy="32" r="22" fill="#f8fafc"/><circle cx="32" cy="32" r="14" stroke="#94a3b8" stroke-width="1.8"/></svg>` },
+          { id: "vaso", es: "el vaso", phonetic: "ehl BAH-soh", en: "the drinking glass", origin: "Latin: vasum (vessel)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M18 12h28l-4 40H22L18 12z" fill="#e0f2fe"/><path d="M20 28h24" stroke="#38bdf8" stroke-width="2"/></svg>` },
+          { id: "sarten", es: "la sartén", phonetic: "lah sahr-TEHN", en: "the frying pan", origin: "Latin: sartago (frying pan)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"><circle cx="24" cy="34" r="16" fill="#334155"/><circle cx="24" cy="34" r="11" fill="#475569" stroke="#64748b"/><path d="M38 28l16-8" stroke-width="5"/></svg>` },
+          { id: "olla", es: "la olla", phonetic: "lah OH-yah", en: "the pot", origin: "Latin: olla (cooking pot)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="24" width="36" height="24" rx="4" fill="#475569"/><path d="M12 24h40M28 16h8M8 30h6M50 30h6"/><path d="M18 24c0-5 6-8 14-8s14 3 14 8" fill="#94a3b8"/></svg>` },
+          { id: "tabla", es: "la tabla de cortar", phonetic: "lah TAH-blah deh kor-TAR", en: "the cutting board", origin: "Latin: tabula (board) + curtare (to cut)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="16" y="18" width="32" height="36" rx="4" fill="#d97706"/><path d="M27 18v-5a5 5 0 0110 0v5" fill="#d97706"/><circle cx="32" cy="13" r="1.5" fill="#fdf8ee"/></svg>` }
+        ]
+      },
+      {
+        key: "market",
+        label: "Market (8)",
+        title: "Groceries & Produce",
+        items: [
+          { id: "manzana", es: "la manzana", phonetic: "lah mahn-SAH-nah", en: "the apple", origin: "Latin: (mala) Matiana", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"><path d="M32 20c-10-4-18 4-18 15 0 11 8 19 14 19 2 0 3-1 4-1s2 1 4 1c6 0 14-8 14-19 0-11-8-19-18-15z" fill="#ef4444"/><path d="M32 20c0-5 3-9 7-10" stroke="#78350f"/><path d="M32 16c-3-4-8-4-10-1 3 3 7 3 10 1z" fill="#22c55e"/></svg>` },
+          { id: "platano", es: "el plátano", phonetic: "ehl PLAH-tah-noh", en: "the banana", origin: "Latin: platanus (broad-leaved tree)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 42c12 10 28 2 34-22l-5-3c-5 17-16 23-26 17l-3 8z" fill="#facc15"/><path d="M47 18l3-4" stroke="#78350f" stroke-width="3"/></svg>` },
+          { id: "naranja", es: "la naranja", phonetic: "lah nah-RAHN-hah", en: "the orange", origin: "Arabic: nāranj (via Sanskrit nāraṅga)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5"><circle cx="32" cy="34" r="18" fill="#f97316"/><path d="M32 16c2-4 6-6 9-5-1 4-5 6-9 5z" fill="#22c55e"/></svg>` },
+          { id: "pan", es: "el pan", phonetic: "ehl pahn", en: "the bread", origin: "Latin: panis (bread, loaf)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M12 34c0-10 9-16 20-16s20 6 20 16v12H12V34z" fill="#d97706"/><path d="M22 24l4 6M32 22l4 6M42 24l3 5" stroke="#92400e" stroke-linecap="round"/></svg>` },
+          { id: "queso", es: "el queso", phonetic: "ehl KEH-soh", en: "the cheese", origin: "Latin: caseus (cheese)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M12 30l28-14 12 14v18H12V30z" fill="#fde047"/><circle cx="24" cy="38" r="3" fill="#eab308"/><circle cx="38" cy="40" r="4" fill="#eab308"/><circle cx="42" cy="31" r="2" fill="#eab308"/></svg>` },
+          { id: "leche", es: "la leche", phonetic: "lah LEH-cheh", en: "the milk", origin: "Latin: lac, lactis (milk)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M20 22l6-10h12l6 10v30H20V22z" fill="#f8fafc"/><path d="M20 32h24v12H20z" fill="#bae6fd"/></svg>` },
+          { id: "huevo", es: "el huevo", phonetic: "ehl WEH-boh", en: "the egg", origin: "Latin: ovum (egg)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5"><path d="M32 12c-10 0-16 15-16 25a16 16 0 0032 0c0-10-6-25-16-25z" fill="#fef3c7"/></svg>` },
+          { id: "tomate", es: "el tomate", phonetic: "ehl toh-MAH-teh", en: "the tomato", origin: "Nahuatl: tomatl (via Spanish)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"><circle cx="32" cy="35" r="17" fill="#dc2626"/><path d="M32 18l-5-4M32 18l5-4M32 18v-6" stroke="#16a34a" stroke-width="3"/></svg>` }
+        ]
+      },
+      {
+        key: "clothing",
+        label: "Clothing (8)",
+        title: "Clothing & Gear",
+        items: [
+          { id: "camisa", es: "la camisa", phonetic: "lah kah-MEE-sah", en: "the shirt", origin: "Late Latin: camisia (linen shirt)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M22 12l10 6 10-6 12 8-5 11-7-3v24H22V28l-7 3-5-11 12-8z" fill="#60a5fa"/><path d="M32 18v34" stroke="#1e3a8a" stroke-width="2"/></svg>` },
+          { id: "pantalon", es: "el pantalón", phonetic: "ehl pahn-tah-LOHN", en: "the pants", origin: "Italian: Pantalone (via French)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M18 12h28l4 40H37l-5-22-5 22H14l4-40z" fill="#3b82f6"/></svg>` },
+          { id: "zapatos", es: "los zapatos", phonetic: "lohs sah-PAH-tohs", en: "the shoes", origin: "Pre-Roman Iberian origin", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M10 38l8-10 10 4 18 4c5 1 8 4 8 8v4H10V38z" fill="#78350f"/><path d="M10 44h44v4H10z" fill="#d6d3d1"/></svg>` },
+          { id: "calcetines", es: "los calcetines", phonetic: "lohs kahl-seh-TEE-nehs", en: "the socks", origin: "Latin: calceus (shoe, footwear)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M22 12h14v24l10 8c3 3 2 8-3 8H24c-4 0-6-3-6-7V12h4z" fill="#f8fafc"/><path d="M22 18h14" stroke="#ef4444" stroke-width="3"/></svg>` },
+          { id: "chaqueta", es: "la chaqueta", phonetic: "lah chah-KEH-tah", en: "the jacket", origin: "Old French: jaquette (short coat)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M20 14l12 4 12-4 10 12-4 24h-8V28l-2 24H24l-2-24v22h-8l-4-24 10-12z" fill="#16a34a"/><path d="M32 18v34" stroke="#064e3b" stroke-width="2"/></svg>` },
+          { id: "sombrero", es: "el sombrero", phonetic: "ehl sohm-BREH-roh", en: "the hat", origin: "Latin: umbra (shade)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M20 36l4-18h16l4 18" fill="#d97706"/><ellipse cx="32" cy="38" rx="24" ry="7" fill="#f59e0b"/><path d="M21 32h22" stroke="#78350f" stroke-width="3"/></svg>` },
+          { id: "cinturon", es: "el cinturón", phonetic: "ehl seen-too-ROHN", en: "the belt", origin: "Latin: cinctura (from cingere, to gird)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="8" y="26" width="48" height="12" rx="3" fill="#92400e"/><rect x="26" y="23" width="12" height="18" rx="2" fill="#eab308"/><circle cx="32" cy="32" r="2" fill="#1e293b"/></svg>` },
+          { id: "abrigo", es: "el abrigo", phonetic: "ehl ah-BREE-goh", en: "the coat", origin: "Latin: apricare (to shelter, warm)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M22 12l10 5 10-5 14 14-5 6-7-7v31H20V25l-7 7-5-6 14-14z" fill="#7c3aed"/><path d="M22 12l10 12 10-12" fill="#a78bfa"/><path d="M32 24v32" stroke="#4c1d95" stroke-width="2"/><circle cx="35" cy="32" r="1.5" fill="#1e293b"/><circle cx="35" cy="40" r="1.5" fill="#1e293b"/><circle cx="35" cy="48" r="1.5" fill="#1e293b"/></svg>` }
+        ]
+      },
+      {
+        key: "house",
+        label: "House (8)",
+        title: "Around the House",
+        items: [
+          { id: "mesa", es: "la mesa", phonetic: "lah MEH-sah", en: "the table", origin: "Latin: mensa (table)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="8" y="24" width="48" height="7" rx="2" fill="#d97706"/><path d="M14 31v21M50 31v21M22 31v14M42 31v14" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/></svg>` },
+          { id: "silla", es: "la silla", phonetic: "lah SEE-yah", en: "the chair", origin: "Latin: sella (seat, from sedere)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M20 12h24v20H20z" fill="#b45309"/><rect x="18" y="32" width="28" height="6" rx="2" fill="#d97706"/><path d="M20 38v16M44 38v16" stroke-width="3.5" stroke-linecap="round"/></svg>` },
+          { id: "cama", es: "la cama", phonetic: "lah KAH-mah", en: "the bed", origin: "Late Latin: cama (bed, pallet)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M8 24v26M56 32v18M8 42h48" stroke-width="3" stroke-linecap="round"/><rect x="10" y="30" width="12" height="8" rx="3" fill="#f8fafc"/><path d="M22 32h34v10H10v-4h12v-6z" fill="#3b82f6"/></svg>` },
+          { id: "puerta", es: "la puerta", phonetic: "lah PWEHR-tah", en: "the door", origin: "Latin: porta (gate, door)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="18" y="10" width="28" height="44" rx="2" fill="#92400e"/><rect x="23" y="16" width="18" height="14" rx="1" fill="#b45309"/><circle cx="40" cy="34" r="2.5" fill="#fbbf24"/></svg>` },
+          { id: "ventana", es: "la ventana", phonetic: "lah behn-TAH-nah", en: "the window", origin: "Latin: ventus (wind)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><rect x="12" y="14" width="40" height="36" rx="2" fill="#bae6fd"/><path d="M32 14v36M12 32h40M10 50h44" stroke-width="3" stroke-linecap="round"/></svg>` },
+          { id: "lampara", es: "la lámpara", phonetic: "lah LAHM-pah-rah", en: "the lamp", origin: "Latin: lampas (torch, lamp)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M22 14h20l6 18H16l6-18z" fill="#fde047"/><path d="M32 32v18M22 50h20" stroke-width="3" stroke-linecap="round"/></svg>` },
+          { id: "espejo", es: "el espejo", phonetic: "ehl ehs-PEH-hoh", en: "the mirror", origin: "Latin: speculum (from specere, to look)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5"><ellipse cx="32" cy="32" rx="16" ry="22" fill="#e0f2fe"/><ellipse cx="32" cy="32" rx="12" ry="18" stroke="#94a3b8" stroke-width="1.5"/><path d="M26 24l8-6M25 32l12-9" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>` },
+          { id: "sofa", es: "el sofá", phonetic: "ehl soh-FAH", en: "the sofa", origin: "Arabic: ṣuffa (raised bench, via French)", svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"><path d="M14 22h36v14H14z" fill="#0d9488"/><path d="M8 32h8v14H8zM48 32h8v14h-8z" fill="#115e59"/><rect x="16" y="36" width="32" height="10" fill="#14b8a6"/><path d="M14 46v6M50 46v6" stroke-width="3" stroke-linecap="round"/></svg>` }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "spanish_visual_trainer_progress_v1";
+    let progressByDeck = {};
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) progressByDeck = JSON.parse(saved);
+    } catch (e) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressByDeck));
+      } catch (e) {}
+    }
+
+    function getMasteredSet(deckKey) {
+      if (!Array.isArray(progressByDeck[deckKey])) progressByDeck[deckKey] = [];
+      return new Set(progressByDeck[deckKey]);
+    }
+
+    function addMastered(deckKey, id) {
+      const set = getMasteredSet(deckKey);
+      set.add(id);
+      progressByDeck[deckKey] = Array.from(set);
+      saveProgress();
+    }
+
+    // Web Audio API Sound Effects
+    let soundEnabled = true;
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, type = "sine", vol = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + startOffset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0, 0.12, "triangle", 0.15); // C5
+      playTone(659.25, 0.09, 0.18, "triangle", 0.16); // E5
+    }
+
+    function playWrongSound() {
+      playTone(220, 0, 0.14, "sawtooth", 0.08);
+      playTone(175, 0.1, 0.18, "sawtooth", 0.08);
+    }
+
+    function playVictorySound() {
+      playTone(523.25, 0, 0.12, "triangle", 0.16);
+      playTone(659.25, 0.1, 0.12, "triangle", 0.16);
+      playTone(783.99, 0.2, 0.14, "triangle", 0.16);
+      playTone(1046.5, 0.32, 0.35, "triangle", 0.18);
+    }
+
+    function speakSpanish(text) {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "es-MX";
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    let currentDeckIndex = 5;
+    let currentMode = "mc"; // "cards", "mc", "match", "loteria"
+    let cardIndex = 0;
+    let cardFlipped = false;
+
+    let mcQueue = [];
+    let mcCurrent = null;
+    let mcSelectedEs = null;
+    let mcSelectedEn = null;
+    let mcFeedback = null;
+    let mcOptionsEs = [];
+    let mcOptionsEn = [];
+
+    let matchSelectedSymbol = null;
+    let matchSelectedEs = null;
+    let matchSelectedEn = null;
+    let matchShuffledEs = [];
+    let matchShuffledEn = [];
+    let matchFeedback = "";
+
+    // Lotería state (3x3 tabla)
+    let loteriaBoard = []; // 9 items
+    let loteriaMarked = new Set(); // indices 0..8
+    let loteriaCallQueue = [];
+    let loteriaCurrentItem = null;
+    let loteriaWon = false;
+    let loteriaFeedback = "";
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setupLoteria() {
+      const currentItems = DECKS[currentDeckIndex].items;
+      const otherItems = DECKS.filter((_, idx) => idx !== currentDeckIndex).flatMap(d => d.items);
+      const bonus = shuffle(otherItems)[0];
+      loteriaBoard = shuffle([...currentItems, bonus]);
+      loteriaMarked = new Set();
+      loteriaCallQueue = shuffle([...loteriaBoard]);
+      loteriaCurrentItem = loteriaCallQueue[0];
+      loteriaWon = false;
+      loteriaFeedback = "Tap the picture that matches the called Spanish word!";
+    }
+
+    function checkLoteriaWin() {
+      const lines = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+      ];
+      return lines.some(line => line.every(idx => loteriaMarked.has(idx)));
+    }
+
+    function setupDeckState() {
+      const deck = DECKS[currentDeckIndex];
+      const mastered = getMasteredSet(deck.key);
+      const remaining = deck.items.filter(i => !mastered.has(i.id)).map(i => i.id);
+      mcQueue = shuffle(remaining.length ? remaining : deck.items.map(i => i.id));
+      mcCurrent = mcQueue[0];
+      mcOptionsEs = [];
+      mcOptionsEn = [];
+      mcSelectedEs = null;
+      mcSelectedEn = null;
+      mcFeedback = null;
+
+      matchSelectedSymbol = null;
+      matchSelectedEs = null;
+      matchSelectedEn = null;
+      matchShuffledEs = shuffle(deck.items);
+      matchShuffledEn = shuffle(deck.items);
+      matchFeedback = "Click 1 Symbol, 1 Spanish word, and 1 English word.";
+      cardIndex = 0;
+      cardFlipped = false;
+
+      setupLoteria();
+    }
+
+    function pickMcOptions(correctId) {
+      const items = DECKS[currentDeckIndex].items;
+      const others = shuffle(items.filter(i => i.id !== correctId)).slice(0, 3);
+      const correctItem = items.find(i => i.id === correctId);
+      return shuffle([correctItem, ...others]);
+    }
+
+    function prepareMcQuestion() {
+      if (!mcCurrent) return;
+      mcOptionsEs = pickMcOptions(mcCurrent);
+      mcOptionsEn = pickMcOptions(mcCurrent);
+      mcSelectedEs = null;
+      mcSelectedEn = null;
+      mcFeedback = null;
+    }
+
+    function checkMcAnswer() {
+      if (!mcSelectedEs || !mcSelectedEn) return;
+      const deck = DECKS[currentDeckIndex];
+      if (mcSelectedEs === mcCurrent && mcSelectedEn === mcCurrent) {
+        addMastered(deck.key, mcCurrent);
+        const item = deck.items.find(i => i.id === mcCurrent);
+        const allDone = getMasteredSet(deck.key).size === deck.items.length;
+        if (allDone) playVictorySound();
+        else playCorrectSound();
+        setTimeout(() => speakSpanish(item.es), 220);
+        mcFeedback = { ok: true, msg: "Correct! Added to your mastered list." };
+        render();
+        setTimeout(() => {
+          mcQueue.shift();
+          mcCurrent = mcQueue[0] || null;
+          if (mcCurrent) prepareMcQuestion();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 900);
+      } else {
+        playWrongSound();
+        mcFeedback = { ok: false, msg: "Not quite—keep trying! Both Spanish and English must match the picture." };
+        render();
+      }
+    }
+
+    function checkMatchSelection() {
+      if (!matchSelectedSymbol || !matchSelectedEs || !matchSelectedEn) return;
+      const deck = DECKS[currentDeckIndex];
+      if (matchSelectedSymbol === matchSelectedEs && matchSelectedSymbol === matchSelectedEn) {
+        addMastered(deck.key, matchSelectedSymbol);
+        const item = deck.items.find(i => i.id === matchSelectedSymbol);
+        const allDone = getMasteredSet(deck.key).size === deck.items.length;
+        if (allDone) playVictorySound();
+        else playCorrectSound();
+        setTimeout(() => speakSpanish(item.es), 220);
+        matchFeedback = "Nice! Match locked in.";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        playWrongSound();
+        matchFeedback = "Mismatch—try again!";
+      }
+      matchSelectedSymbol = null;
+      matchSelectedEs = null;
+      matchSelectedEn = null;
+      render();
+    }
+
+    function render() {
+      const deck = DECKS[currentDeckIndex];
+      const items = deck.items;
+      const mastered = getMasteredSet(deck.key);
+      const done = mastered.size;
+      const total = items.length;
+
+      const sBtn = document.getElementById("soundToggleBtn");
+      sBtn.textContent = soundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+
+      let totalMastered = 0;
+      let totalWords = 0;
+      DECKS.forEach(d => {
+        totalWords += d.items.length;
+        totalMastered += getMasteredSet(d.key).size;
+      });
+      document.getElementById("totalMasteredBadge").textContent = `${totalMastered} / ${totalWords} Mastered`;
+
+      const deckTabs = document.getElementById("deckTabs");
+      deckTabs.innerHTML = "";
+      DECKS.forEach((d, idx) => {
+        const mCount = getMasteredSet(d.key).size;
+        const btn = document.createElement("button");
+        const active = idx === currentDeckIndex;
+        btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${active ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-white text-slate-700 border-amber-200 hover:bg-amber-50"}`;
+        btn.textContent = `${d.title} (${mCount}/${d.items.length})`;
+        btn.addEventListener("click", () => {
+          currentDeckIndex = idx;
+          setupDeckState();
+          render();
+        });
+        deckTabs.appendChild(btn);
+      });
+
+      const modeCardsBtn = document.getElementById("modeCardsBtn");
+      const modeMcBtn = document.getElementById("modeMcBtn");
+      const modeMatchBtn = document.getElementById("modeMatchBtn");
+      const modeLoteriaBtn = document.getElementById("modeLoteriaBtn");
+      modeCardsBtn.textContent = "Flashcards";
+      modeMcBtn.textContent = "Multiple Choice";
+      modeMatchBtn.textContent = "3-Way Match";
+      modeLoteriaBtn.textContent = "Lotería";
+      modeCardsBtn.className = `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${currentMode === "cards" ? "bg-amber-500 text-slate-950" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+      modeMcBtn.className = `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${currentMode === "mc" ? "bg-amber-500 text-slate-950" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+      modeMatchBtn.className = `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${currentMode === "match" ? "bg-amber-500 text-slate-950" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+      modeLoteriaBtn.className = `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${currentMode === "loteria" ? "bg-amber-500 text-slate-950" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+
+      document.getElementById("deckProgressText").textContent = `${done} / ${total}`;
+      document.getElementById("deckProgressBar").style.width = `${(done / total) * 100}%`;
+
+      const container = document.getElementById("appContainer");
+
+      if (currentMode === "loteria") {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-4 sm:p-6">
+            <div class="text-center mb-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+                El Gritón (Caller)
+              </div>
+              ${loteriaWon ? `
+                <div class="py-3">
+                  <div class="text-3xl font-extrabold text-emerald-600 mb-1">🎉 ¡LOTERÍA! 🎉</div>
+                  <p class="text-sm text-slate-600 mb-3">You got 3 in a row! Play a fresh tabla to keep practicing.</p>
+                  <button id="newLoteriaBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">New Lotería Card</button>
+                </div>
+              ` : `
+                <div class="flex items-center justify-center gap-3">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">“¡${loteriaCurrentItem.es}!”</div>
+                  <button id="speakCallerBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">🔊 Hear</button>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">${loteriaCurrentItem.phonetic} • ${loteriaCurrentItem.origin}</div>
+                <div class="text-xs font-semibold text-amber-800 mt-2">${loteriaFeedback}</div>
+              `}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-md mx-auto" id="loteriaGrid"></div>
+          </div>
+        `;
+
+        if (loteriaWon) {
+          document.getElementById("newLoteriaBtn").addEventListener("click", () => { setupLoteria(); render(); });
+        } else {
+          document.getElementById("speakCallerBtn").addEventListener("click", () => speakSpanish(loteriaCurrentItem.es));
+        }
+
+        const grid = document.getElementById("loteriaGrid");
+        loteriaBoard.forEach((cellItem, idx) => {
+          const isMarked = loteriaMarked.has(idx);
+          const btn = document.createElement("button");
+          btn.disabled = isMarked || loteriaWon;
+          btn.className = `card-pop relative aspect-square rounded-2xl border-2 p-2 flex flex-col items-center justify-center ${isMarked ? "border-emerald-400 bg-emerald-50" : "border-amber-200 bg-amber-50/50 hover:border-amber-500"}`;
+          btn.innerHTML = `
+            <div class="[&>svg]:w-12 [&>svg]:h-12 sm:[&>svg]:w-14 sm:[&>svg]:h-14">${cellItem.svg}</div>
+            ${isMarked ? `<div class="absolute inset-0 flex items-center justify-center bg-emerald-500/20 rounded-2xl"><span class="w-9 h-9 rounded-full bg-amber-800 border-2 border-amber-200 shadow-md flex items-center justify-center text-white font-bold text-sm">✓</span></div>` : ""}
+          `;
+          btn.addEventListener("click", () => {
+            if (cellItem.id === loteriaCurrentItem.id) {
+              loteriaMarked.add(idx);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              if (checkLoteriaWin()) {
+                loteriaWon = true;
+                playVictorySound();
+              } else {
+                playCorrectSound();
+                loteriaCallQueue.shift();
+                loteriaCurrentItem = loteriaCallQueue[0] || null;
+                loteriaFeedback = "¡Bien! Next card called:";
+                if (loteriaCurrentItem) setTimeout(() => speakSpanish(loteriaCurrentItem.es), 220);
+              }
+            } else {
+              playWrongSound();
+              loteriaFeedback = `Not that one—look for “${loteriaCurrentItem.es}” (${loteriaCurrentItem.en})!`;
+            }
+            render();
+          });
+          grid.appendChild(btn);
+        });
+      } else if (currentMode === "cards") {
+        const item = items[cardIndex];
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-6 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Card ${cardIndex + 1} of ${total}</div>
+            <div id="flashCard" class="cursor-pointer rounded-2xl bg-amber-50/70 border-2 border-amber-200 p-6 max-w-md mx-auto card-pop">
+              <div class="w-28 h-28 mx-auto mb-3 flex items-center justify-center bg-white rounded-2xl border border-amber-100 shadow-sm [&>svg]:w-16 [&>svg]:h-16">
+                ${item.svg}
+              </div>
+              <div class="text-2xl font-extrabold text-slate-900">${item.es}</div>
+              <div class="text-sm text-slate-500 mt-0.5">${item.phonetic}</div>
+              ${cardFlipped ? `
+                <div class="mt-4 pt-4 border-t border-amber-200">
+                  <div class="text-lg font-bold text-emerald-700">${item.en}</div>
+                  <div class="text-xs font-medium text-amber-800 mt-1">${item.origin}</div>
+                </div>
+              ` : `<div class="mt-4 text-xs font-semibold text-amber-700">Tap card to reveal English &amp; Latin root</div>`}
+            </div>
+            <div class="flex items-center justify-center gap-3 mt-5">
+              <button id="prevCardBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700">Prev</button>
+              <button id="speakCardBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white">🔊 Listen</button>
+              <button id="nextCardBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700">Next</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("flashCard").addEventListener("click", () => { cardFlipped = !cardFlipped; render(); });
+        document.getElementById("speakCardBtn").addEventListener("click", () => speakSpanish(item.es));
+        document.getElementById("prevCardBtn").addEventListener("click", () => { cardIndex = (cardIndex - 1 + total) % total; cardFlipped = false; render(); });
+        document.getElementById("nextCardBtn").addEventListener("click", () => { cardIndex = (cardIndex + 1) % total; cardFlipped = false; render(); });
+      } else if (done === total) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border-2 border-emerald-400 p-8 text-center shadow-sm">
+            <div class="text-4xl mb-2">🎉</div>
+            <h2 class="text-2xl font-bold text-slate-900 mb-1">100% Mastered!</h2>
+            <p class="text-slate-600 mb-5">You matched every symbol in <strong>${deck.title}</strong>.</p>
+            <button id="playAgainBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+              Reset &amp; Practice Again
+            </button>
+          </div>
+        `;
+        document.getElementById("playAgainBtn").addEventListener("click", () => {
+          progressByDeck[deck.key] = [];
+          saveProgress();
+          setupDeckState();
+          render();
+        });
+      } else if (currentMode === "mc") {
+        if (!mcOptionsEs.length) prepareMcQuestion();
+        const item = items.find(i => i.id === mcCurrent);
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col items-center mb-5">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full mb-3">
+                Click the matching Spanish &amp; English words
+              </span>
+              <div class="w-28 h-28 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shadow-inner [&>svg]:w-16 [&>svg]:h-16">
+                ${item.svg}
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Origin — ${item.origin}</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pick Spanish</h3>
+                <div class="grid grid-cols-1 gap-2" id="mcEsCol"></div>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Pick English</h3>
+                <div class="grid grid-cols-1 gap-2" id="mcEnCol"></div>
+              </div>
+            </div>
+
+            ${mcFeedback ? `
+              <div class="mt-4 p-3 rounded-xl text-sm font-semibold text-center ${mcFeedback.ok ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-rose-50 text-rose-800 border border-rose-200"}">
+                ${mcFeedback.msg}
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        const esCol = document.getElementById("mcEsCol");
+        mcOptionsEs.forEach(opt => {
+          const btn = document.createElement("button");
+          const selected = mcSelectedEs === opt.id;
+          btn.className = `card-pop w-full text-left px-4 py-3 rounded-xl border-2 font-semibold flex items-center justify-between ${selected ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-slate-50 hover:border-amber-400 text-slate-800"}`;
+          btn.innerHTML = `<span>${opt.es}</span><span class="text-xs font-normal ${selected ? "text-slate-300" : "text-slate-500"}">${opt.phonetic}</span>`;
+          btn.addEventListener("click", () => {
+            mcSelectedEs = opt.id;
+            mcFeedback = null;
+            if (mcSelectedEs && mcSelectedEn) checkMcAnswer();
+            else render();
+          });
+          esCol.appendChild(btn);
+        });
+
+        const enCol = document.getElementById("mcEnCol");
+        mcOptionsEn.forEach(opt => {
+          const btn = document.createElement("button");
+          const selected = mcSelectedEn === opt.id;
+          btn.className = `card-pop w-full text-left px-4 py-3 rounded-xl border-2 font-semibold ${selected ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-slate-50 hover:border-amber-400 text-slate-800"}`;
+          btn.textContent = opt.en;
+          btn.addEventListener("click", () => {
+            mcSelectedEn = opt.id;
+            mcFeedback = null;
+            if (mcSelectedEs && mcSelectedEn) checkMcAnswer();
+            else render();
+          });
+          enCol.appendChild(btn);
+        });
+      } else {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm p-4 sm:p-5">
+            <p class="text-sm font-medium text-slate-700 mb-4 text-center">${matchFeedback}</p>
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+              <div id="colSym" class="space-y-2"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center">Symbol</h3></div>
+              <div id="colEs" class="space-y-2"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center">Spanish</h3></div>
+              <div id="colEn" class="space-y-2"><h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center">English</h3></div>
+            </div>
+          </div>
+        `;
+
+        const colSym = document.getElementById("colSym");
+        items.forEach(item => {
+          const isDone = mastered.has(item.id);
+          const isSel = matchSelectedSymbol === item.id;
+          const btn = document.createElement("button");
+          btn.disabled = isDone;
+          btn.className = `card-pop w-full py-2 px-2 rounded-xl border-2 flex items-center justify-center ${isDone ? "border-emerald-200 bg-emerald-50 opacity-50" : isSel ? "border-amber-500 bg-amber-50" : "border-slate-200 bg-slate-50 hover:border-slate-400"}`;
+          btn.innerHTML = item.svg;
+          btn.addEventListener("click", () => { matchSelectedSymbol = item.id; checkMatchSelection(); });
+          colSym.appendChild(btn);
+        });
+
+        const colEs = document.getElementById("colEs");
+        matchShuffledEs.forEach(item => {
+          const isDone = mastered.has(item.id);
+          const isSel = matchSelectedEs === item.id;
+          const btn = document.createElement("button");
+          btn.disabled = isDone;
+          btn.className = `card-pop w-full min-h-[66px] px-2 sm:px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-semibold text-center flex items-center justify-center ${isDone ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-50 line-through" : isSel ? "border-amber-500 bg-amber-50 text-slate-900" : "border-slate-200 bg-slate-50 hover:border-slate-400 text-slate-800"}`;
+          btn.textContent = item.es;
+          btn.addEventListener("click", () => { matchSelectedEs = item.id; checkMatchSelection(); });
+          colEs.appendChild(btn);
+        });
+
+        const colEn = document.getElementById("colEn");
+        matchShuffledEn.forEach(item => {
+          const isDone = mastered.has(item.id);
+          const isSel = matchSelectedEn === item.id;
+          const btn = document.createElement("button");
+          btn.disabled = isDone;
+          btn.className = `card-pop w-full min-h-[66px] px-2 sm:px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-semibold text-center flex items-center justify-center ${isDone ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-50 line-through" : isSel ? "border-amber-500 bg-amber-50 text-slate-900" : "border-slate-200 bg-slate-50 hover:border-slate-400 text-slate-800"}`;
+          btn.textContent = item.en;
+          btn.addEventListener("click", () => { matchSelectedEn = item.id; checkMatchSelection(); });
+          colEn.appendChild(btn);
+        });
+      }
+
+      const masteredSection = document.getElementById("masteredSection");
+      const masteredGrid = document.getElementById("masteredGrid");
+      if (done > 0 && currentMode !== "loteria") {
+        masteredSection.classList.remove("hidden");
+        masteredGrid.innerHTML = "";
+        items.filter(i => mastered.has(i.id)).forEach(item => {
+          const card = document.createElement("div");
+          card.className = "bg-white rounded-xl border border-emerald-200 p-3 flex items-center justify-between gap-3 shadow-sm";
+          card.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 shrink-0">${item.svg}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 text-sm">${item.es} <span class="font-normal text-slate-500">— ${item.en}</span></div>
+                <div class="text-xs text-slate-500">${item.phonetic}</div>
+                <div class="text-xs font-medium text-amber-800 mt-0.5">${item.origin}</div>
+              </div>
+            </div>
+            <button class="speak-mini shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">🔊</button>
+          `;
+          card.querySelector(".speak-mini").addEventListener("click", () => speakSpanish(item.es));
+          masteredGrid.appendChild(card);
+        });
+      } else {
+        masteredSection.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      render();
+    });
+    document.getElementById("modeCardsBtn").addEventListener("click", () => { currentMode = "cards"; render(); });
+    document.getElementById("modeMcBtn").addEventListener("click", () => {
+      currentMode = "mc";
+      if (!mcCurrent && mcQueue.length) mcCurrent = mcQueue[0];
+      prepareMcQuestion();
+      render();
+    });
+    document.getElementById("modeMatchBtn").addEventListener("click", () => { currentMode = "match"; render(); });
+    document.getElementById("modeLoteriaBtn").addEventListener("click", () => {
+      currentMode = "loteria";
+      setupLoteria();
+      render();
+      if (loteriaCurrentItem) speakSpanish(loteriaCurrentItem.es);
+    });
+    document.getElementById("resetDeckBtn").addEventListener("click", () => {
+      progressByDeck[DECKS[currentDeckIndex].key] = [];
+      saveProgress();
+      setupDeckState();
+      render();
+    });
+
+    setupDeckState();
+    render();
+  </script>
+</body>
+</html>
