@@ -36,7 +36,13 @@
         </div>
         <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Pictures, Spanish &amp; English matching, Lotería, sound &amp; Latin roots</p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <button id="langDirBtn" class="px-3 py-1.5 rounded-full border border-slate-300 bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold transition">
+          Learn: Spanish
+        </button>
+        <button id="shareAppBtn" class="px-3 py-1.5 rounded-full border border-amber-300 bg-white hover:bg-amber-50 text-xs font-bold text-slate-800 transition">
+          🔗 Share
+        </button>
         <button id="soundToggleBtn" class="px-3 py-1.5 rounded-full border border-amber-300 bg-white hover:bg-amber-50 text-xs font-bold text-slate-800 transition">
           🔊 Sound: On
         </button>
@@ -247,8 +253,10 @@
       playTone(1046.5, 0.32, 0.35, "triangle", 0.18);
     }
 
+    let learnLang = "es"; // "es" (EN->ES) or "en" (ES->EN)
     let cachedEsVoice = null;
-    function loadEsVoice() {
+    let cachedEnVoice = null;
+    function loadVoices() {
       if (!("speechSynthesis" in window)) return;
       const voices = window.speechSynthesis.getVoices() || [];
       cachedEsVoice =
@@ -256,26 +264,36 @@
         voices.find(v => v.lang && v.lang.toLowerCase() === "es-us") ||
         voices.find(v => v.lang && v.lang.toLowerCase().startsWith("es")) ||
         null;
+      cachedEnVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase() === "en-us") ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+        null;
     }
     if ("speechSynthesis" in window) {
-      loadEsVoice();
+      loadVoices();
       if ("onvoiceschanged" in window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = loadEsVoice;
+        window.speechSynthesis.onvoiceschanged = loadVoices;
       }
     }
 
-    function speakSpanish(text) {
+    function speakText(text, lang = "es") {
       if (!soundEnabled || !("speechSynthesis" in window)) return;
       try {
-        loadEsVoice();
+        loadVoices();
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = cachedEsVoice ? cachedEsVoice.lang : "es-MX";
-        if (cachedEsVoice) utter.voice = cachedEsVoice;
+        const voice = lang === "en" ? cachedEnVoice : cachedEsVoice;
+        utter.lang = voice ? voice.lang : (lang === "en" ? "en-US" : "es-MX");
+        if (voice) utter.voice = voice;
         utter.rate = 0.9;
         utter.volume = 1;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
+    }
+
+    function speakTarget(item) {
+      if (!item) return;
+      speakText(learnLang === "en" ? item.en : item.es, learnLang);
     }
 
     let currentDeckIndex = 5;
@@ -385,7 +403,7 @@
         const allDone = getMasteredSet(deck.key).size === deck.items.length;
         if (allDone) playVictorySound();
         else playCorrectSound();
-        speakSpanish(item.es);
+        speakTarget(item);
         mcFeedback = { ok: true, msg: "Correct! Added to your mastered list." };
         render();
         setTimeout(() => {
@@ -411,7 +429,7 @@
         const allDone = getMasteredSet(deck.key).size === deck.items.length;
         if (allDone) playVictorySound();
         else playCorrectSound();
-        speakSpanish(item.es);
+        speakTarget(item);
         matchFeedback = "Nice! Match locked in.";
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
@@ -433,6 +451,8 @@
 
       const sBtn = document.getElementById("soundToggleBtn");
       sBtn.textContent = soundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+      const ldBtn = document.getElementById("langDirBtn");
+      ldBtn.textContent = learnLang === "en" ? "Aprender: Inglés" : "Learn: Spanish";
 
       let totalMastered = 0;
       let totalWords = 0;
@@ -491,10 +511,10 @@
                 </div>
               ` : `
                 <div class="flex items-center justify-center gap-3">
-                  <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">“¡${loteriaCurrentItem.es}!”</div>
-                  <button id="speakCallerBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">🔊 Hear</button>
+                  <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">“${learnLang === "en" ? loteriaCurrentItem.en : "¡" + loteriaCurrentItem.es + "!"}”</div>
+                  <button id="speakCallerBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">🔊 ${learnLang === "en" ? "Escuchar" : "Hear"}</button>
                 </div>
-                <div class="text-xs text-slate-500 mt-1">${loteriaCurrentItem.phonetic} • ${loteriaCurrentItem.origin}</div>
+                <div class="text-xs text-slate-500 mt-1">${learnLang === "en" ? loteriaCurrentItem.origin : loteriaCurrentItem.phonetic + " • " + loteriaCurrentItem.origin}</div>
                 <div class="text-xs font-semibold text-amber-800 mt-2">${loteriaFeedback}</div>
               `}
             </div>
@@ -530,7 +550,7 @@
                 loteriaCallQueue.shift();
                 loteriaCurrentItem = loteriaCallQueue[0] || null;
                 loteriaFeedback = "¡Bien! Next card called:";
-                if (loteriaCurrentItem) speakSpanish(loteriaCurrentItem.es);
+                if (loteriaCurrentItem) speakTarget(loteriaCurrentItem);
               }
             } else {
               playWrongSound();
@@ -549,14 +569,15 @@
               <div class="w-28 h-28 mx-auto mb-3 flex items-center justify-center bg-white rounded-2xl border border-amber-100 shadow-sm [&>svg]:w-16 [&>svg]:h-16">
                 ${item.svg}
               </div>
-              <div class="text-2xl font-extrabold text-slate-900">${item.es}</div>
-              <div class="text-sm text-slate-500 mt-0.5">${item.phonetic}</div>
+              <div class="text-2xl font-extrabold text-slate-900">${learnLang === "en" ? item.en : item.es}</div>
+              <div class="text-sm text-slate-500 mt-0.5">${learnLang === "en" ? "Tap to see Spanish" : item.phonetic}</div>
               ${cardFlipped ? `
                 <div class="mt-4 pt-4 border-t border-amber-200">
-                  <div class="text-lg font-bold text-emerald-700">${item.en}</div>
+                  <div class="text-lg font-bold text-emerald-700">${learnLang === "en" ? item.es : item.en}</div>
+                  ${learnLang === "en" ? `<div class="text-xs text-slate-500 mt-0.5">${item.phonetic}</div>` : ""}
                   <div class="text-xs font-medium text-amber-800 mt-1">${item.origin}</div>
                 </div>
-              ` : `<div class="mt-4 text-xs font-semibold text-amber-700">Tap card to reveal English &amp; Latin root</div>`}
+              ` : `<div class="mt-4 text-xs font-semibold text-amber-700">${learnLang === "en" ? "Toca para ver en español" : "Tap card to reveal English &amp; Latin root"}</div>`}
             </div>
             <div class="flex items-center justify-center gap-3 mt-5">
               <button id="prevCardBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700">Prev</button>
@@ -567,8 +588,8 @@
         `;
         document.getElementById("flashCard").addEventListener("click", () => { cardFlipped = !cardFlipped; render(); });
         document.getElementById("speakCardBtn").addEventListener("click", () => speakSpanish(item.es));
-        document.getElementById("prevCardBtn").addEventListener("click", () => { cardIndex = (cardIndex - 1 + total) % total; cardFlipped = false; render(); speakSpanish(items[cardIndex].es); });
-        document.getElementById("nextCardBtn").addEventListener("click", () => { cardIndex = (cardIndex + 1) % total; cardFlipped = false; render(); speakSpanish(items[cardIndex].es); });
+        document.getElementById("prevCardBtn").addEventListener("click", () => { cardIndex = (cardIndex - 1 + total) % total; cardFlipped = false; render(); speakTarget(items[cardIndex]); });
+        document.getElementById("nextCardBtn").addEventListener("click", () => { cardIndex = (cardIndex + 1) % total; cardFlipped = false; render(); speakTarget(items[cardIndex]); });
       } else if (done === total) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl border-2 border-emerald-400 p-8 text-center shadow-sm">
@@ -603,11 +624,11 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pick Spanish</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${learnLang === "en" ? "1. Elige español" : "1. Pick Spanish"}</h3>
                 <div class="grid grid-cols-1 gap-2" id="mcEsCol"></div>
               </div>
               <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Pick English</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${learnLang === "en" ? "2. Elige inglés" : "2. Pick English"}</h3>
                 <div class="grid grid-cols-1 gap-2" id="mcEnCol"></div>
               </div>
             </div>
@@ -725,11 +746,46 @@
       }
     }
 
+    document.getElementById("langDirBtn").addEventListener("click", () => {
+      learnLang = learnLang === "es" ? "en" : "es";
+      cardFlipped = false;
+      render();
+      if (currentMode === "cards") speakTarget(DECKS[currentDeckIndex].items[cardIndex]);
+      if (currentMode === "loteria" && loteriaCurrentItem && !loteriaWon) speakTarget(loteriaCurrentItem);
+    });
+    document.getElementById("shareAppBtn").addEventListener("click", async () => {
+      const shareBtn = document.getElementById("shareAppBtn");
+      const shareUrl = window.location.protocol === "https:" ? window.location.href : "https://delrionrg-dotcom.github.io/spanish-visual-trainer/";
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Spanish Visual Trainer",
+            text: "Try this Spanish Visual Trainer app!",
+            url: shareUrl
+          });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      shareBtn.textContent = "✓ Link Copied";
+      setTimeout(() => { shareBtn.textContent = "🔗 Share"; }, 2000);
+    });
     document.getElementById("soundToggleBtn").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       render();
     });
-    document.getElementById("modeCardsBtn").addEventListener("click", () => { currentMode = "cards"; render(); speakSpanish(DECKS[currentDeckIndex].items[cardIndex].es); });
+    document.getElementById("modeCardsBtn").addEventListener("click", () => { currentMode = "cards"; render(); speakTarget(DECKS[currentDeckIndex].items[cardIndex]); });
     document.getElementById("modeMcBtn").addEventListener("click", () => {
       currentMode = "mc";
       if (!mcCurrent && mcQueue.length) mcCurrent = mcQueue[0];
@@ -741,7 +797,7 @@
       currentMode = "loteria";
       setupLoteria();
       render();
-      if (loteriaCurrentItem) speakSpanish(loteriaCurrentItem.es);
+      if (loteriaCurrentItem) speakTarget(loteriaCurrentItem);
     });
     document.getElementById("resetDeckBtn").addEventListener("click", () => {
       progressByDeck[DECKS[currentDeckIndex].key] = [];
