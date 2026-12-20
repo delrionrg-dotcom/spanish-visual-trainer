@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FRIJOLE — The Board Game</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:#0f172a; color:#f1f5f9; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center;
+    height:100dvh; padding:8px 10px 10px;
+  }
+  header { width:100%; max-width:430px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .backbtn {
+    text-decoration:none; color:#fbbf24; background:#1e293b; border:2px solid #334155;
+    font-weight:800; font-size:13px; padding:9px 12px; border-radius:14px; white-space:nowrap;
+  }
+  h1 { font-size:21px; font-weight:900; letter-spacing:.5px; color:#fbbf24; text-align:center; }
+  h1 small { display:block; font-size:10px; color:#94a3b8; font-weight:700; letter-spacing:1.5px; }
+  .langtoggle { display:flex; background:#1e293b; border:2px solid #334155; border-radius:14px; overflow:hidden; }
+  .langtoggle button {
+    border:none; background:transparent; color:#94a3b8; font-weight:800; font-size:13px;
+    padding:9px 11px; cursor:pointer;
+  }
+  .langtoggle button.active { background:#f59e0b; color:#0f172a; }
+
+  #board {
+    margin-top:8px; width:min(94vw, 392px); aspect-ratio:1/1;
+    display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(6,1fr); gap:4px;
+  }
+  .space {
+    background:#1e293b; border:2px solid #334155; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(17px, 5.4vw, 24px); position:relative; transition:background .15s, border-color .15s, transform .15s;
+  }
+  .space.here { background:#92400e; border-color:#fbbf24; transform:scale(1.07); z-index:2; box-shadow:0 0 0 2px #fbbf24, 0 4px 14px rgba(0,0,0,.5); }
+  .space.here::after {
+    content:"📍"; position:absolute; top:-13px; right:-6px; font-size:14px;
+  }
+  .space.landed { background:#b45309; border-color:#fde68a; }
+  #centerCard {
+    grid-column:2 / 6; grid-row:2 / 6;
+    background:#111c33; border:2px solid #475569; border-radius:14px;
+    padding:6px; display:flex; flex-direction:column;
+  }
+  #centerCard .cardtitle { text-align:center; font-size:10px; font-weight:900; letter-spacing:2px; color:#94a3b8; margin-bottom:4px; }
+  #cardGrid { flex:1; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:4px; }
+  .tile {
+    background:#f8fafc; color:#0f172a; border:2px solid #cbd5e1; border-radius:10px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    cursor:pointer; position:relative; padding:2px; text-align:center; overflow:hidden;
+  }
+  .tile .emo { font-size:clamp(20px, 6.4vw, 30px); line-height:1; }
+  .tile .w { font-size:clamp(9px, 2.7vw, 12px); font-weight:800; line-height:1.05; }
+  .tile.pulse { border-color:#f59e0b; animation:pulse .7s ease-in-out infinite alternate; }
+  @keyframes pulse { from { box-shadow:0 0 0 0 rgba(245,158,11,.0);} to { box-shadow:0 0 0 4px rgba(245,158,11,.75);} }
+  .tile .bean {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(24px, 7.5vw, 36px); background:rgba(255,255,255,.45);
+  }
+  .tile.winline { background:#bbf7d0; border-color:#22c55e; }
+  .tile.shake { animation:shake .3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+  #status {
+    margin-top:8px; min-height:24px; max-width:430px; text-align:center;
+    font-size:15px; font-weight:800; color:#e2e8f0;
+  }
+  #status .good { color:#4ade80; } #status .learn { color:#fbbf24; }
+  #controls { margin-top:4px; display:flex; gap:8px; align-items:stretch; width:100%; max-width:430px; }
+  #rollBtn {
+    flex:1; border:none; cursor:pointer; border-radius:16px; padding:13px 10px;
+    background:#f59e0b; color:#0f172a; font-size:19px; font-weight:900;
+    box-shadow:0 4px 0 #92400e; display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  #rollBtn:active { transform:translateY(3px); box-shadow:0 1px 0 #92400e; }
+  #rollBtn:disabled { opacity:.55; }
+  #die { font-size:26px; background:#fff; border-radius:8px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; }
+  #newBtn {
+    border:2px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer;
+    border-radius:16px; padding:10px 12px; font-size:13px; font-weight:800;
+  }
+  #beanCount { text-align:center; font-size:12px; font-weight:800; color:#94a3b8; margin-top:5px; letter-spacing:1px; }
+
+  /* word panel sheet */
+  #sheetWrap {
+    position:fixed; inset:0; background:rgba(2,6,23,.45); display:none; z-index:30;
+  }
+  #sheetWrap.open { display:block; }
+  #sheet {
+    position:absolute; left:0; right:0; bottom:0; max-height:64dvh; overflow-y:auto;
+    background:#f8fafc; color:#0f172a; border-radius:22px 22px 0 0; padding:16px 18px 20px;
+    max-width:520px; margin:0 auto; box-shadow:0 -8px 30px rgba(0,0,0,.5);
+  }
+  #sheet .emo { font-size:56px; text-align:center; line-height:1.1; }
+  #sheet .word { text-align:center; font-size:27px; font-weight:900; margin-top:2px; }
+  #sheet .en { text-align:center; font-size:14px; font-weight:700; color:#64748b; }
+  #sheet .verdict { text-align:center; font-size:16px; font-weight:900; margin-top:8px; }
+  #sheet .verdict.yes { color:#15803d; } #sheet .verdict.no { color:#b45309; }
+  #story {
+    margin-top:10px; background:#fef3c7; border:2px solid #fcd34d; border-radius:14px; padding:10px 12px;
+    font-size:14.5px; line-height:1.45; font-weight:600; color:#451a03;
+  }
+  #story .storylabel { display:block; font-size:10px; font-weight:900; letter-spacing:2px; color:#b45309; margin-bottom:3px; }
+  .sheetbtns { display:flex; gap:8px; margin-top:12px; }
+  .sheetbtns button {
+    flex:1; border:none; cursor:pointer; border-radius:14px; padding:13px 8px; font-size:15px; font-weight:900;
+  }
+  #hearBtn { background:#0f172a; color:#fbbf24; }
+  #closeSheetBtn { background:#f59e0b; color:#0f172a; }
+
+  /* win overlay */
+  #winWrap {
+    position:fixed; inset:0; background:rgba(2,6,23,.78); display:none; z-index:40;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  #winWrap.open { display:flex; }
+  #winBox { background:#f8fafc; color:#0f172a; border-radius:22px; padding:26px 22px; text-align:center; max-width:380px; width:100%; }
+  #winBox .big { font-size:42px; font-weight:900; color:#b45309; letter-spacing:1px; }
+  #winBox p { font-weight:700; color:#475569; margin-top:6px; font-size:15px; }
+  #againBtn {
+    margin-top:16px; width:100%; border:none; cursor:pointer; border-radius:14px; padding:14px;
+    background:#f59e0b; color:#0f172a; font-size:17px; font-weight:900;
+  }
+  .flash {
+    position:fixed; top:14%; left:50%; transform:translateX(-50%); z-index:50;
+    background:#f59e0b; color:#0f172a; font-weight:900; font-size:22px; padding:10px 22px;
+    border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.45); display:none;
+  }
+  .flash.show { display:block; animation:pop .9s ease forwards; }
+  @keyframes pop { 0%{opacity:0; transform:translateX(-50%) scale(.7);} 20%{opacity:1; transform:translateX(-50%) scale(1.08);} 80%{opacity:1;} 100%{opacity:0; transform:translateX(-50%) scale(1);} }
+</style>
+</head>
+<body>
+<header>
+  <a class="backbtn" href="index.html">← Trainer</a>
+  <h1>🫘 FRIJOLE<small>THE BOARD GAME</small></h1>
+  <div class="langtoggle">
+    <button id="langEs" class="active">🇪🇸 ES</button>
+    <button id="langHaw">🌺 HAW</button>
+  </div>
+</header>
+
+<div id="board"></div>
+<div id="status">Roll the dice to start your trip around the board!</div>
+<div id="controls">
+  <button id="rollBtn"><span id="die">🎲</span> Roll the dice</button>
+  <button id="newBtn">🔀 New<br>card</button>
+</div>
+<div id="beanCount">BEANS: 0 / 9 · THREE IN A ROW WINS</div>
+
+<div id="sheetWrap">
+  <div id="sheet">
+    <div class="emo" id="shEmo"></div>
+    <div class="word" id="shWord"></div>
+    <div class="en" id="shEn"></div>
+    <div class="verdict" id="shVerdict"></div>
+    <div id="story"><span class="storylabel">📖 WORD STORY</span><span id="shStory"></span></div>
+    <div class="sheetbtns">
+      <button id="hearBtn">🔊 Hear it</button>
+      <button id="closeSheetBtn">👀 Look at my card</button>
+    </div>
+  </div>
+</div>
+
+<div id="winWrap">
+  <div id="winBox">
+    <div class="big">¡FRIJOLES! 🎉</div>
+    <p>Three in a row — you win!<br>Just like Linda “La Güera” taught us.</p>
+    <button id="againBtn">🫘 Play again</button>
+  </div>
+</div>
+
+<div class="flash" id="flash">¡Frijole! 🫘</div>
+
+<script>
+"use strict";
+/* id, emoji, en, es, haw, storyEs, storyHaw */
+const WORDS = [
+["llaves","🔑","the keys","las llaves","nā kī","From Latin clavis — key. Your collarbone is the clavicle, named for the same little key shape.","Kī is the English word “key” wearing Hawaiian sounds. Say it: kee."],
+["cartera","👛","the wallet","la cartera","ka ʻeke kālā","From Latin charta — paper. A cartera was first a case for carrying papers; now it carries cards and cash.","Broken in two: ʻeke (bag) + kālā (money). The money bag — that is exactly what a wallet is."],
+["telefono","📱","the phone","el teléfono","ke kelepona","Greek tēle (far away) + phōnē (sound): a sound that travels far. Your voice, packed for a trip.","Kelepona is “telephone” reshaped the Hawaiian way — every syllable ends in an open vowel."],
+["lentes","👓","the glasses","los lentes","nā makaaniani","From Latin lens — a lentil. The first glass lenses were small and round like lentils, so glasses kept the bean's name.","Broken in two: maka (eye) + aniani (glass). Eye-glasses — the word sees itself."],
+["reloj","⌚","the watch","el reloj","ka uaki","From Latin horologium — the hour-teller. The reloj's whole job is telling you the hour.","Uaki is the English word “watch” in Hawaiian sounds. U-a-ki: three easy beats."],
+["mochila","🎒","the backpack","la mochila","ka ʻeke hāʻawe","Its roots are murky — most likely from Basque motxil, the errand boy who carried everyone's load on his back.","Broken in two: ʻeke (bag) + hāʻawe (a load carried on the back). The back-carry bag."],
+["cargador","🔌","the charger","el cargador","ka mea hoʻopiha uila","From cargar, to load — from Latin carricare, loading a cart. Your charger loads your phone up like a little cart.","Three parts: mea (thing) + hoʻopiha (fills up) + uila (electricity). The thing that fills up with electricity."],
+["botella","🍶","the water bottle","la botella de agua","ka ʻōmole wai","From Late Latin butticula — a little barrel. A botella is a baby barrel you can carry.","The word that matters here is wai — water. ʻŌ-mo-le wa-i: the water bottle names its treasure."],
+["martillo","🔨","the hammer","el martillo","ka hāmare","From Latin martellus — hammer. Say it with the swing: mar-TEE-yo, and down comes the nail.","Hāmare is “hammer” wearing Hawaiian sounds — the h and the long ā do the heavy lifting."],
+["destornillador","🪛","the screwdriver","el destornillador","ka wili","A built word: tornillo (little screw, from Latin tornus, a turning tool) with des- (un-) in front — the un-screwer.","Wili means to turn, twist, and drill. One short word that spins — wi-li, round and round."],
+["llave","🔧","the wrench","la llave inglesa","ke kī wili","The same word as key — Latin clavis. A wrench is the key that turns bolts; “inglesa” means the English-style one.","Broken in two: kī (key) + wili (turn). The turning key — that is a wrench in four letters."],
+["alicates","🗜️","the pliers","los alicates","ka ʻūpā hao","From Arabic al-laqqāṭ — the grabber, the picker-up. Pliers grab what your fingers cannot.","Broken in two: ʻūpā (tongs) + hao (iron). Iron tongs, ready to grip."],
+["cinta","📏","the tape measure","la cinta métrica","ke kaula ana","From Latin cincta — a band worn around the body. The tape is a band that measures instead of holding.","Broken in two: kaula (cord) + ana (to measure). The measuring cord — how builders measured before tape."],
+["sierra","🪚","the saw","la sierra","ka pahi olo","From Latin serra — saw. Sierra also means a mountain range: saw teeth and jagged peaks share one skyline.","Broken in two: pahi (blade) + olo (to rub back and forth). The blade that rubs — sawing, exactly."],
+["caja","🧰","the toolbox","la caja de herramientas","ka pahu hāmeʻa","From Latin capsa — a box or case. Caja is any box; this caja keeps the tools safe.","Broken in two: pahu (box) + hāmeʻa (things, gear). The gear box."],
+["cuchillo","🔪","the knife","el cuchillo","ka pahi","From Latin cultellus — a little knife. Small word, sharp edge: cu-CHEE-yo.","Pa-hi. Two quick cuts of sound for the blade word."],
+["tenedor","🍴","the fork","el tenedor","ka ʻō","From tener — to hold (Latin tenere). The tenedor is the holder: it holds your food so your fingers stay clean.","ʻŌ is the fork — and also the poke it makes. The word does what the thing does."],
+["cuchara","🥄","the spoon","la cuchara","ke puna","From Latin cochlear — a spoon sized for eating snails, named for the snail shell (cochlea). Fancy beginnings!","Pu-na. Puna also means a spring of fresh water — both scoop up something good."],
+["plato","🍽️","the plate","el plato","ka pā","From Latin plattus — flat (Greek platys, broad and flat). The plato is simply the flat one.","One tiny syllable: pā. Short, flat, and round — the word lies flat like the plate."],
+["vaso","🥤","the drinking glass","el vaso","ke kīʻaha","From Latin vasum — a vessel, any container. A vaso is the vessel that holds your drink.","Kī-ʻa-ha: three parts, three sips. The word pours out one syllable at a time."],
+["sarten","🍳","the frying pan","la sartén","ka pā palai","From Latin sartago — frying pan. Some words barely change in two thousand years; this one just added an accent.","Broken in two: pā (pan) + palai (to fry). The frying pan, frying in its own name."],
+["olla","🍲","the pot","la olla","ka ipu hao","From Latin olla — a pot or jar. Romans cooked in an olla; you cook in an olla. Same pot, same word.","Broken in two: ipu (a gourd used as a container) + hao (iron). The gourd pot, reborn in iron."],
+["manzana","🍎","the apple","la manzana","ka ʻāpala","Named for a man: the mala Mattiana were the famous apples of Matius, a Roman orchard grower. His name stuck to the fruit.","ʻĀpala is the English word “apple” in Hawaiian sounds — a fruit so new it brought its name with it."],
+["platano","🍌","the banana","el plátano","ka maiʻa","From Greek platanos, the broad plane tree (platys = wide). The banana plant borrowed the name for its wide, shady leaves.","Mai-ʻa is an old Hawaiian word, here long before the ships. Bananas were already home."],
+["naranja","🍊","the orange","la naranja","ka ʻalani","From Arabic nāranj, riding west with the fruit from Persia. Spanish kept the first n that English lost in “an orange.”","ʻAlani is “orange” changed into Hawaiian clothes — Hawaiian has no r or j sounds, so the word traded them in."],
+["pan","🍞","the bread","el pan","ka palaoa","From Latin panis — bread. It hides inside “pantry” and even “company”: com-panis, the people who share bread.","Palaoa comes from the English word “flour.” Say it slowly: pa-la-o-a — flour, stretched into Hawaiian vowels."],
+["queso","🧀","the cheese","el queso","ka waiūpaʻa","From Latin caseus — cheese. English “cheese” is the same word after a long journey north.","Broken in two: waiū (milk) + paʻa (solid, firm). Milk made solid — cheese, described perfectly."],
+["leche","🥛","the milk","la leche","ka waiū","From Latin lac, lactis — milk. It lives on in “lactose” and in “lettuce,” named for its milky sap.","Broken in two: wai (liquid) + ū (breast). The nourishing liquid — milk, named with aloha."],
+["huevo","🥚","the egg","el huevo","ka hua","From Latin ovum — egg. “Oval” is its child: oval means egg-shaped.","Hua means egg — and also fruit and seed. All the round beginnings share one word."],
+["tomate","🍅","the tomato","el tomate","ka ʻōhiʻa lomi","Not Latin at all: from Nahuatl tomatl, the Aztec word. Spain brought the fruit home, and the name came with it.","Listen for lomi — to rub, to massage. It is the tomato in lomi salmon, rubbed in by hand."],
+["camisa","👕","the shirt","la camisa","ka palaka","From Late Latin camisia — a linen shirt. One of the oldest clothing words in Europe, still getting dressed every morning.","Pa-la-ka. The palaka — that sturdy checkered work shirt — became a Hawaiʻi classic on the plantations."],
+["pantalon","👖","the pants","el pantalón","ka lole wāwae","Named for Pantalone, the skinny-legged clown of Italian stage comedy. Your pants are named after a performer's costume.","Broken in two: lole (cloth) + wāwae (legs). Leg cloth — pants, exactly."],
+["zapatos","👟","the shoes","los zapatos","nā kāmaʻa","Its roots are debated — most likely from Arabic ṣabbāṭ, a leather shoe. Even word detectives leave this case half-open.","Kā-ma-ʻa: three beats, like footsteps. Ka-ma-ʻa, ka-ma-ʻa — walking music."],
+["calcetines","🧦","the socks","los calcetines","nā kākini","Little calzas — from Latin calcea, a heel-covering (calx = heel). Calcetines are the little heel-coverers.","Kākini is the English word “stockings” in Hawaiian sounds — the socks brought their name from abroad."],
+["chaqueta","🧥","the jacket","la chaqueta","ke kuka","From French jaquette — a little jacket. The chaqueta is the jaque's little sister, sized for everyday wear.","Ku-ka. A short, warm word for a short, warm jacket."],
+["sombrero","🧢","the hat","el sombrero","ka pāpale","From sombra — shade (Latin umbra). A sombrero is a shade-maker you wear on your head.","Pā-pa-le — it bounces along like a hat riding the trade winds."],
+["silla","🪑","the chair","la silla","ka noho","From Latin sella — a seat, a saddle. A silla is the seat that stays home; the saddle is its traveling cousin.","Noho means to sit — and a seat. The chair is simply the sit-thing."],
+["cama","🛏️","the bed","la cama","ka moe","Its exact roots are lost — maybe an old Iberian word for a low bed near the ground. Say it softly: CA-ma. Even the word sounds sleepy.","Moe means to sleep, to lie down. The bed is the sleep place — moe moe time."],
+["puerta","🚪","the door","la puerta","ka puka","From Latin porta — a gate, a door. “Portal” and “port” are its children: every harbor was once a gate to the sea.","Puka is any opening at all — a door, a hole, a doorway. One little word opens everything."],
+["ventana","🪟","the window","la ventana","ka pukaaniani","From Latin ventus — wind. A ventana is a wind-hole: the opening that lets the breeze move in.","Broken in two: puka (opening) + aniani (glass). The glass opening in the wall."],
+["lampara","💡","the lamp","la lámpara","ke kukui","From Latin lampas — a torch (Greek lampas, a shining light). The lámpara is the torch that moved indoors and settled down.","Kukui is the candlenut tree — its oily nuts were strung and burned as lamps. The lamp is named for the nut that lit the night."],
+["espejo","🪞","the mirror","el espejo","ke aniani","From Latin speculum — a mirror, from specere, to look. “Inspect” is family: a mirror is a tool for looking.","A-ni-a-ni — smooth and clear, like still water you can see your face in."],
+["sofa","🛋️","the sofa","el sofá","ka noho lōʻihi","From Arabic ṣuffa — a raised, cushioned platform where guests were seated. The word traveled as far as the furniture did.","Broken in two: noho (sit) + lōʻihi (long). The long sitting place. Stretch out."],
+["carro","🚗","the car","el carro","ke kaʻa","From Latin carrus — a wagon, a word Rome borrowed from the Gauls. English “car” is the same word's grandchild.","Kaʻa also means to roll, to revolve. The car is the roller — the word moves."],
+["llanta","🛞","the tire","la llanta","ka huila","From French jante — the wooden rim of a wheel. La llanta began as just the rim, then took over the whole tire.","Huila is the English word “wheel” in Hawaiian sounds — it rolled in with the first wagons."],
+["semaforo","🚦","the traffic light","el semáforo","ke kukui kāʻokoʻa","Greek sēma (a sign) + phoros (bearer, carrier). The semáforo is the sign-bearer: red, yellow, green — it carries the orders.","Start with kukui — light, the old lamp word. The traffic light is a kukui that talks: stop, go, stop."],
+["calle","🛣️","the street","la calle","ke alanui","From Latin callis — a track, a worn path. Every calle began as a path feet had worn into the ground.","Broken in two: ala (path) + nui (big, great). The big path — that is all a street ever was."],
+["puente","🌉","the bridge","el puente","ke alahaka","From Latin pons, pontis — bridge. “Pontoon” floats on the same root.","Broken in two: ala (path) + haka (a ladder, a raised frame). A ladder-path over the water."],
+["gasolinera","⛽","the gas station","la gasolinera","ka hale kūʻai ʻaila","Gasolina plus the ending -era, “the place of.” The gasolinera is simply the place of gasoline.","Three parts: hale (house) + kūʻai (to sell) + ʻaila (oil). The house that sells oil."],
+["computadora","💻","the computer","la computadora","ka lolouila","From Latin computare — com- (together) + putare (to count, to reckon). A computadora counts everything together.","The famous one: lolo (brain) + uila (lightning, electricity). The electric brain. Once you hear it, you own it forever."],
+["pantalla","🖥️","the screen","la pantalla","ka pale","Its roots are fuzzy — word historians still argue. Picture it opening wide: pan-TA-ya, a wall that learned to shine.","Pale means a shield, a screen, something that wards off. The screen stands between you and the glare."],
+["teclado","⌨️","the keyboard","el teclado","ka papa pihi","Teclado is the whole set of teclas — keys. One tecla is a single key; the -ado gathers them all into one board.","Broken in two: papa (a flat board) + pihi (buttons). The button board under your fingers."],
+["raton","🖱️","the mouse","el ratón","ka ʻiole","The computer mouse borrowed the animal's name in both languages — small, quick, and it scurries across the desk exactly like the real one.","ʻIo-le. Hawaiians knew this little scurrier long before computers came and borrowed it."],
+["impresora","🖨️","the printer","la impresora","ka mīkini paʻi","From imprimir — Latin imprimere, to press into (in + premere, to press). The printer presses ink into paper, hard.","Broken in two: mīkini (machine, borrowed from English) + paʻi (to print, to strike). The printing machine."],
+["cuaderno","📓","the notebook","el cuaderno","ka puke kākau","From Latin quaternus — “four at a time.” Notebook sheets were folded in fours, and the name counted them.","Broken in two: puke (book, borrowed from English) + kākau (to write). The writing book."],
+["pluma","🖊️","the pen","la pluma","ka peni","From Latin pluma — a feather. For a thousand years pens WERE feathers, and the word refused to retire.","Peni is the English word “pen” in Hawaiian dress — short, neat, and ready to write."],
+["audifonos","🎧","the headphones","los audífonos","nā pepeiao hoʻolohe","Latin audire (to hear) + Greek phōnē (sound): hear-sound, worn right on the ears. A two-language invention in one word.","Broken in two: pepeiao (ear) + hoʻolohe (to listen). The ear-listeners. Nothing else needed."],
+["arbol","🌳","the tree","el árbol","ka lāʻau","From Latin arbor — tree. Arbor Day carries the same root: a holiday for the árbol.","Lāʻau is generous: it means tree, wood, plant — even plant medicine. The whole green world in one word."],
+["flor","🌸","the flower","la flor","ka pua","From Latin flos, floris — flower. “Flora” the plant goddess and “flourish” both bloom from it.","Pua is a flower — and also a child, a descendant. In Hawaiian, both are blooms worth tending."],
+["montana","⛰️","the mountain","la montaña","ka mauna","From Latin mons, montis — mountain, through montanea, mountain-land. English “mountain” is the same word in French clothing.","Mau-na. You already know it: Mauna Loa, Mauna Kea. The word stands tall all by itself."],
+["rio","🏞️","the river","el río","ka muliwai","From Latin rivus — a stream, a brook. The mighty río started life as a little stream's name.","Hear the ending: wai — water. The river carries its water right inside its name."],
+["mar","🌊","the sea","el mar","ke kai","From Latin mare — the sea. “Marine” and “maritime” still sail on it.","One strong syllable: kai. The sea does not need extra letters."],
+["playa","🏖️","the beach","la playa","ke kahakai","From Late Latin plagia — a sloping shore (Greek plagios, slanting). The playa is the land that leans down into the water.","Broken in two: kaha (edge, border) + kai (sea). The sea's edge — stand there and your feet get wet."],
+["sol","☀️","the sun","el sol","ka lā","From Latin sol — the sun. “Solar” is its straight-line descendant, unchanged in meaning for millennia.","Lā is the sun — and also the day it makes. One word gives you both the light and the time."],
+["luna","🌙","the moon","la luna","ka mahina","From Latin luna — the moon, from an older root meaning “the shining one” (leuk-, light). The luna is the light of the night.","Mahina is the moon — and the month. The moon was the first calendar, and the word remembers."],
+["medicina","💊","the medicine","la medicina","ka lāʻau lapaʻau","From Latin medicina — the healing art, from mederi, to heal. The medicina is healing, bottled.","Broken in two: lāʻau (plant) + lapaʻau (to heal, to cure). Plant healing — the oldest pharmacy on earth."],
+["curita","🩹","the bandage","la curita","ka pāpale ʻeha","A little cura — a little cure (Latin cura, care). The bandage brand made it famous, but the word is just a tiny care.","Broken in two: pāpale (a cover) + ʻeha (a hurt, a pain). A little cover for the hurt."],
+["termometro","🌡️","the thermometer","el termómetro","ke ana wela","Greek thermē (heat) + metron (measure). The termómetro is the heat-measurer, no more, no less.","Broken in two: ana (to measure) + wela (hot, heat). The heat-measurer — Greek and Hawaiian agree completely."],
+["jabon","🧼","the soap","el jabón","ke kopa","From Late Latin sapo, saponis — soap, a word Rome borrowed from the Germanic north. English “soap” is its close cousin.","Kopa is the English word “soap” in Hawaiian sounds — it lathered its way across the ocean."],
+["cepillo","🪥","the toothbrush","el cepillo de dientes","ka palaki niho","From cepo — a wooden block (Latin cippus, a stake). The first brushes were bristles set in a little block of wood.","Broken in two: palaki (brush, borrowed from English) + niho (tooth). The tooth brush, front and center."],
+["crema","🧴","the sunscreen","la crema solar","ka ʻaila pale lā","From Greek chrisma — an oil you rub on the skin, by way of French crème. Crema is the rub-on stuff; solar aims it at the sun.","Three parts: ʻaila (oil) + pale (to shield) + lā (sun). The oil that shields you from the sun — a whole sentence in one word."],
+["maleta","🧳","the suitcase","la maleta","ka ʻeke huakaʻi","From French mallette — a little traveling trunk. The maleta is the trunk that learned to fly.","Broken in two: ʻeke (bag) + huakaʻi (a journey, a trip). The journey bag, packed and ready."],
+["boleto","🎟️","the ticket","el boleto","ka likiki","From boleta, from Latin bulla — a seal, a stamp. A boleto began as a little sealed slip that proved you had paid.","Likiki is “ticket” after Hawaiian sounds smoothed it out — same ticket, softer edges."],
+["avion","✈️","the airplane","el avión","ka mokulele","From French avion, coined from Latin avis — bird. The avión is the iron bird, and its name still has feathers.","The great one: moku (ship) + lele (to fly). A flying ship — exactly what an airplane looked like to the islands."],
+["tren","🚆","the train","el tren","ke kaʻaahi","From Latin trahere — to pull, to drag, by way of French train. A tren is the thing that gets pulled along the rails.","Broken in two: kaʻa (vehicle) + ahi (fire). The fire vehicle — from the days of steam and sparks."],
+["mapa","🗺️","the map","el mapa","ka palapala ʻāina","From Latin mappa — a cloth, a napkin. Maps were drawn on cloth: mappa mundi, the cloth of the world.","Broken in two: palapala (writing, paper) + ʻāina (land). The land-writing that shows you where you stand."],
+["camara","📷","the camera","la cámara","ka pahupaʻi kiʻi","From Latin camera — a vaulted room. The first camera was a dark room (camera obscura); the name shrank as the box did.","Broken in two: paʻi (to strike, to print) + kiʻi (a picture, an image). The picture-striker — click!"],
+["hotel","🏨","the hotel","el hotel","ka hōkele","From French hôtel, from Latin hospes — host and guest in one word. “Hostel” and “hospital” are its siblings.","Hōkele is “hotel” in Hawaiian dress — it checked in and stayed."],
+["perro","🐶","the dog","el perro","ka ʻīlio","Nobody knows where perro came from — it may imitate a dog's growl: ¡prrr! Even the Royal Academy leaves this case open. Say it like a friendly growl.","ʻĪ-lio — one of the oldest animal words in Hawaiʻi. Dogs sailed here with the first voyagers, and the word came off the canoe with them."],
+["gato","🐱","the cat","el gato","ka pōpoki","From Late Latin cattus — cat. Rome picked the word up from Africa, traveling with the cat itself.","Pō-po-ki — say it soft and round, the way you would call a cat in from the lānai."],
+["pajaro","🐦","the bird","el pájaro","ka manu","From Latin passer — a sparrow. Every pájaro, from eagle to hummingbird, started as one little sparrow's name.","Manu is the bird word across the whole Pacific — the same word flies in Tahiti, Samoa, and Aotearoa."],
+["pez","🐟","the fish","el pez","ka iʻa","From Latin piscis — fish. Short word, deep water: pez, piscis, Pisces — all one family.","I-ʻa: two letters and a catch. The shortest word on this board has fed islands for a thousand years."],
+["caballo","🐴","the horse","el caballo","ka lio","From Latin caballus — a work horse, a nag. The plain working word beat the fancy equus and took over the language.","Lio rode in with the paniolo — the Hawaiian cowboy era. Horses were new; the word galloped in beside them."],
+["vaca","🐄","the cow","la vaca","ka pipi","From Latin vacca — cow. Two thousand years, and the word has barely moved: vacca, vaca.","Pipi is the English word “beef” in Hawaiian sounds — the cow is named for what ended up on the plate."],
+["tortuga","🐢","the turtle","la tortuga","ka honu","Old books link tortuga to Tartarus, the underworld — the slow creature that seemed to rise from the deep. A name with a legend inside.","Ho-nu. In Hawaiʻi the honu is ʻaumakua — a family guardian. This little word carries respect; say it kindly."],
+["mariposa","🦋","the butterfly","la mariposa","ka pulelehua","From a children's call: “María, pósate” — “Mary, land here!” Kids called it to butterflies, and María-pósate melted into mariposa.","Pu-le-le-hua — four light syllables with wings. The word itself flutters."]
+];
+
+const byId = {};
+WORDS.forEach(w => byId[w[0]] = { id:w[0], emo:w[1], en:w[2], es:w[3], haw:w[4], storyEs:w[5], storyHaw:w[6] });
+const POOL = WORDS.map(w => w[0]);
+
+/* perimeter cells of a 6x6 grid, clockwise from top-left */
+const PERIM = [];
+for (let c=0;c<6;c++) PERIM.push([0,c]);
+for (let r=1;r<6;r++) PERIM.push([r,5]);
+for (let c=4;c>=0;c--) PERIM.push([5,c]);
+for (let r=4;r>=1;r--) PERIM.push([r,0]);
+
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const DIE_FACES = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+let lang = "es";
+let cardIds = [], loopIds = [], beans = new Set();
+let pos = 0, calledId = null, rolling = false, won = false, sheetWordId = null;
+
+const boardEl = document.getElementById("board");
+const statusEl = document.getElementById("status");
+const rollBtn = document.getElementById("rollBtn");
+const dieEl = document.getElementById("die");
+const beanCountEl = document.getElementById("beanCount");
+const sheetWrap = document.getElementById("sheetWrap");
+const flashEl = document.getElementById("flash");
+
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function stripArt(w){ return w.replace(/^(el|la|los|las|ka|ke|nā)\s+/,""); }
+function wordOf(w){ return lang==="es" ? w.es : w.haw; }
+function storyOf(w){ return lang==="es" ? w.storyEs : w.storyHaw; }
+function enClean(w){ const s = w.en.replace(/^the /,""); return s.charAt(0).toUpperCase()+s.slice(1); }
+
+function newGame(){
+  beans = new Set(); won = false; calledId = null; sheetWordId = null; pos = 0;
+  cardIds = shuffle(POOL).slice(0,9);
+  const extras = shuffle(POOL.filter(id => !cardIds.includes(id))).slice(0,11);
+  loopIds = shuffle(cardIds.concat(extras));
+  document.getElementById("winWrap").classList.remove("open");
+  sheetWrap.classList.remove("open");
+  statusEl.innerHTML = "Roll the dice to start your trip around the board!";
+  buildBoard();
+  updateCount();
+}
+
+function buildBoard(){
+  boardEl.innerHTML = "";
+  /* center card */
+  const center = document.createElement("div");
+  center.id = "centerCard";
+  center.innerHTML = '<div class="cardtitle">🫘 YOUR CARD 🫘</div>';
+  const grid = document.createElement("div");
+  grid.id = "cardGrid";
+  cardIds.forEach((id, idx) => {
+    const w = byId[id];
+    const t = document.createElement("div");
+    t.className = "tile"; t.dataset.idx = idx;
+    t.innerHTML = '<div class="emo">'+w.emo+'</div><div class="w">'+stripArt(wordOf(w))+'</div>' +
+      (beans.has(idx) ? '<div class="bean">🫘</div>' : '');
+    t.addEventListener("click", () => tapTile(idx, t));
+    grid.appendChild(t);
+  });
+  center.appendChild(grid);
+  boardEl.appendChild(center);
+  /* loop spaces */
+  loopIds.forEach((id, i) => {
+    const [r,c] = PERIM[i];
+    const s = document.createElement("div");
+    s.className = "space" + (i===pos ? " here" : "");
+    s.style.gridRow = (r+1); s.style.gridColumn = (c+1);
+    s.textContent = byId[id].emo;
+    boardEl.appendChild(s);
+  });
+}
+
+function refreshToken(){
+  boardEl.querySelectorAll(".space").forEach((s,i) => {
+    s.classList.toggle("here", i===pos);
+    s.classList.remove("landed");
+  });
+}
+
+function updateCount(){
+  beanCountEl.textContent = "BEANS: " + beans.size + " / 9 · THREE IN A ROW WINS";
+}
+
+function roll(){
+  if (rolling || won) return;
+  sheetWrap.classList.remove("open");
+  rolling = true; rollBtn.disabled = true;
+  const steps = 1 + Math.floor(Math.random()*6);
+  let done = 0;
+  statusEl.textContent = "Rolling…";
+  const timer = setInterval(() => {
+    pos = (pos + 1) % loopIds.length;
+    dieEl.textContent = DIE_FACES[Math.floor(Math.random()*6)];
+    refreshToken();
+    done++;
+    if (done >= steps) {
+      clearInterval(timer);
+      dieEl.textContent = DIE_FACES[steps-1];
+      rolling = false; rollBtn.disabled = false;
+      land();
+    }
+  }, 190);
+}
+
+function land(){
+  calledId = loopIds[pos];
+  sheetWordId = calledId;
+  const spaces = boardEl.querySelectorAll(".space");
+  if (spaces[pos]) spaces[pos].classList.add("landed");
+  const w = byId[calledId];
+  const idx = cardIds.indexOf(calledId);
+  document.getElementById("shEmo").textContent = w.emo;
+  document.getElementById("shWord").textContent = wordOf(w);
+  document.getElementById("shEn").textContent = enClean(w);
+  document.getElementById("shStory").textContent = storyOf(w);
+  const verdict = document.getElementById("shVerdict");
+  boardEl.querySelectorAll(".tile").forEach(t => t.classList.remove("pulse"));
+  if (idx >= 0 && !beans.has(idx)) {
+    verdict.textContent = "🎯 It's on your card! Close this and tap it!";
+    verdict.className = "verdict yes";
+    const tiles = boardEl.querySelectorAll(".tile");
+    if (tiles[idx]) tiles[idx].classList.add("pulse");
+    statusEl.innerHTML = '<span class="good">🎯 ' + stripArt(wordOf(w)) + " is on your card — tap it for a bean!</span>";
+  } else if (idx >= 0 && beans.has(idx)) {
+    verdict.textContent = "🫘 You already have this bean!";
+    verdict.className = "verdict yes";
+    statusEl.innerHTML = "You already beaned " + stripArt(wordOf(w)) + ". Roll again!";
+  } else {
+    verdict.textContent = "🍀 Not on your card — but now you know it!";
+    verdict.className = "verdict no";
+    statusEl.innerHTML = '<span class="learn">Not on your card — but now you know ' + stripArt(wordOf(w)) + ".</span>";
+  }
+  sheetWrap.classList.add("open");
+}
+
+function tapTile(idx, tileEl){
+  if (won) return;
+  if (calledId !== null && cardIds[idx] === calledId && !beans.has(idx)) {
+    beans.add(idx);
+    tileEl.classList.remove("pulse");
+    const b = document.createElement("div");
+    b.className = "bean"; b.textContent = "🫘";
+    tileEl.appendChild(b);
+    flashEl.classList.remove("show"); void flashEl.offsetWidth; flashEl.classList.add("show");
+    statusEl.innerHTML = '<span class="good">¡Frijole! 🫘 Bean down on ' + stripArt(wordOf(byId[calledId])) + ". Roll again!</span>";
+    calledId = null;
+    updateCount();
+    checkWin();
+  } else if (!beans.has(idx)) {
+    tileEl.classList.remove("shake"); void tileEl.offsetWidth; tileEl.classList.add("shake");
+  }
+}
+
+function checkWin(){
+  for (const line of LINES) {
+    if (line.every(i => beans.has(i))) {
+      won = true;
+      const tiles = boardEl.querySelectorAll(".tile");
+      line.forEach(i => tiles[i].classList.add("winline"));
+      setTimeout(() => document.getElementById("winWrap").classList.add("open"), 650);
+      return;
+    }
+  }
+}
+
+function speak(){
+  if (!sheetWordId) return;
+  const w = byId[sheetWordId];
+  if (!w) return;
+  try {
+    const u = new SpeechSynthesisUtterance(wordOf(w));
+    if (lang === "es") {
+      u.lang = "es-ES";
+    } else {
+      u.lang = "haw";
+      const v = speechSynthesis.getVoices().find(v => (v.lang||"").toLowerCase().startsWith("haw"));
+      if (v) u.voice = v;
+    }
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch(e) { /* speech not available */ }
+}
+document.getElementById("hearBtn").addEventListener("click", speak);
+document.getElementById("closeSheetBtn").addEventListener("click", () => sheetWrap.classList.remove("open"));
+sheetWrap.addEventListener("click", e => { if (e.target === sheetWrap) sheetWrap.classList.remove("open"); });
+rollBtn.addEventListener("click", roll);
+document.getElementById("newBtn").addEventListener("click", newGame);
+document.getElementById("againBtn").addEventListener("click", newGame);
+document.getElementById("langEs").addEventListener("click", () => setLang("es"));
+document.getElementById("langHaw").addEventListener("click", () => setLang("haw"));
+function setLang(l){
+  if (lang === l) return;
+  lang = l;
+  document.getElementById("langEs").classList.toggle("active", l==="es");
+  document.getElementById("langHaw").classList.toggle("active", l==="haw");
+  newGame();
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+newGame();
+</script>
+</body>
+</html>
