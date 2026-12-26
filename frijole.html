@@ -362,12 +362,35 @@ function noiseClick(t0, dur, vol, freq){
   } catch(e) { /* ignore */ }
 }
 
-/* dice rattling: a scatter of short clicks over ~0.45s */
+/* one dice "clack": a sharp plastic click layered over a low woody knock */
+function diceClack(t0, vol){
+  noiseClick(t0, 0.025, vol, 1900 + Math.random() * 1600);
+  tone(185 + Math.random() * 75, t0, 0.06, "triangle", vol * 0.5, 115);
+}
+
+/* dice thrown on a table: ~1s of clatter that starts dense and strong,
+   thins out, and settles into one lone click and a final soft table tap */
 function sfxDice(){
   if (!ensureAudio()) return;
   const t = audioCtx.currentTime;
-  const hits = [0, 0.055, 0.12, 0.175, 0.25, 0.315, 0.40];
-  hits.forEach((dt, i) => noiseClick(t + dt, 0.03, 0.24 - i * 0.014, 1200 + Math.random() * 1500));
+  let dt = 0, vol = 0.30;
+  /* opening burst — dice bouncing off each other, irregular gaps 40–85ms */
+  while (dt < 0.40) {
+    diceClack(t + dt, vol * (0.8 + Math.random() * 0.45));
+    dt += 0.040 + Math.random() * 0.045;
+    vol *= 0.94;
+  }
+  /* thinning out — gaps widen to ~85–130ms, hits keep softening */
+  while (dt < 0.74) {
+    diceClack(t + dt, vol * (0.75 + Math.random() * 0.4));
+    dt += 0.085 + Math.random() * 0.045;
+    vol *= 0.86;
+  }
+  /* settling: one lone click, then the final soft tap on the table */
+  diceClack(t + dt + 0.10, vol * 0.8);
+  const tapT = t + dt + 0.26;
+  noiseClick(tapT, 0.02, 0.10, 900 + Math.random() * 400);
+  tone(150, tapT, 0.09, "triangle", 0.13, 95);
 }
 
 /* one soft pop per board space as the token hops */
@@ -487,19 +510,34 @@ function roll(){
   const steps = 1 + Math.floor(Math.random()*6);
   let done = 0;
   statusEl.textContent = "Rolling…";
-  const timer = setInterval(() => {
-    pos = (pos + 1) % loopIds.length;
+  /* the die tumbles (faces flicker) while the dice clatter plays… */
+  const tumble = setInterval(() => {
     dieEl.textContent = DIE_FACES[Math.floor(Math.random()*6)];
-    refreshToken();
-    sfxStep();
-    done++;
-    if (done >= steps) {
-      clearInterval(timer);
-      dieEl.textContent = DIE_FACES[steps-1];
-      rolling = false; rollBtn.disabled = false;
-      land();
-    }
-  }, 155);
+  }, 100);
+  /* …and the token only starts walking as the clatter settles (~0.85s in).
+     Calm pace, not a hurry-up game: ~400ms a space, with the last two
+     steps easing out (500ms, then 600ms) so the token settles onto its
+     space instead of stopping dead. A roll of 6 walks for ~2.3s. */
+  setTimeout(() => {
+    clearInterval(tumble);
+    const stepOnce = () => {
+      pos = (pos + 1) % loopIds.length;
+      dieEl.textContent = DIE_FACES[Math.floor(Math.random()*6)];
+      refreshToken();
+      sfxStep();
+      done++;
+      if (done >= steps) {
+        dieEl.textContent = DIE_FACES[steps-1];
+        rolling = false; rollBtn.disabled = false;
+        land();
+        return;
+      }
+      const left = steps - done;
+      const delay = left === 1 ? 600 : left === 2 ? 500 : 400;
+      setTimeout(stepOnce, delay);
+    };
+    stepOnce();
+  }, 850);
 }
 
 function land(){
