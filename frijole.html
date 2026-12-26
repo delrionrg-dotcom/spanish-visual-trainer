@@ -115,15 +115,21 @@
   /* win overlay */
   #winWrap {
     position:fixed; inset:0; background:rgba(2,6,23,.78); display:none; z-index:40;
-    align-items:center; justify-content:center; padding:20px;
+    align-items:center; justify-content:center; padding:20px; overflow:hidden;
   }
   #winWrap.open { display:flex; }
-  #winBox { background:#f8fafc; color:#0f172a; border-radius:22px; padding:26px 22px; text-align:center; max-width:380px; width:100%; }
+  #fxCanvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; }
+  #winBox { position:relative; z-index:2; background:#f8fafc; color:#0f172a; border-radius:22px; padding:26px 22px; text-align:center; max-width:380px; width:100%; }
   #winBox .big { font-size:42px; font-weight:900; color:#b45309; letter-spacing:1px; }
   #winBox p { font-weight:700; color:#475569; margin-top:6px; font-size:15px; }
+  #winBox #winLang { color:#b45309; font-weight:800; }
   #againBtn {
     margin-top:16px; width:100%; border:none; cursor:pointer; border-radius:14px; padding:14px;
     background:#f59e0b; color:#0f172a; font-size:17px; font-weight:900;
+  }
+  #homeBtn {
+    display:block; margin-top:10px; width:100%; text-decoration:none; text-align:center;
+    border-radius:14px; padding:14px; background:#0f172a; color:#fbbf24; font-size:17px; font-weight:900;
   }
   .flash {
     position:fixed; top:14%; left:50%; transform:translateX(-50%); z-index:50;
@@ -167,10 +173,13 @@
 </div>
 
 <div id="winWrap">
+  <canvas id="fxCanvas"></canvas>
   <div id="winBox">
     <div class="big">¡FRIJOLES! 🎉</div>
-    <p>Three in a row — you win!<br>Just like Linda “La Güera” taught us.</p>
-    <button id="againBtn">🫘 Play again</button>
+    <p>You got three in a row — you win!<br>Just like Linda “La Güera” taught us.</p>
+    <p id="winLang"></p>
+    <button id="againBtn">▶ Play again</button>
+    <a id="homeBtn" href="index.html">🏠 Trainer home</a>
   </div>
 </div>
 
@@ -306,6 +315,7 @@ function newGame(){
   const extras = shuffle(POOL.filter(id => !cardIds.includes(id))).slice(0,11);
   loopIds = shuffle(cardIds.concat(extras));
   document.getElementById("winWrap").classList.remove("open");
+  stopFireworks();
   sheetWrap.classList.remove("open");
   statusEl.innerHTML = "Roll the dice to start your trip around the board!";
   buildBoard();
@@ -429,7 +439,13 @@ function checkWin(){
       won = true;
       const tiles = boardEl.querySelectorAll(".tile");
       line.forEach(i => tiles[i].classList.add("winline"));
-      setTimeout(() => document.getElementById("winWrap").classList.add("open"), 650);
+      setTimeout(() => {
+        document.getElementById("winLang").textContent = lang === "es"
+          ? "🇪🇸 Spanish card — ¡bien hecho!"
+          : "🌺 Hawaiian card — mahalo for playing!";
+        document.getElementById("winWrap").classList.add("open");
+        startFireworks();
+      }, 650);
       return;
     }
   }
@@ -468,6 +484,80 @@ function setLang(l){
   newGame();
 }
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* ---------- win fireworks ---------- */
+const fxCanvas = document.getElementById("fxCanvas");
+const fxCtx = fxCanvas.getContext("2d");
+const FX_COLORS = ["#ef4444","#dc2626","#f59e0b","#fbbf24","#fde68a","#22c55e","#84cc16","#f8fafc"];
+let fxParts = [], fxTimer = null, fxRaf = null, fxUntil = 0;
+
+function fxResize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxCanvas.width = Math.floor(window.innerWidth * dpr);
+  fxCanvas.height = Math.floor(window.innerHeight * dpr);
+  fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", () => { if (fxRaf) fxResize(); });
+
+function fxBurst(){
+  const x = window.innerWidth * (0.12 + Math.random() * 0.76);
+  const y = window.innerHeight * (0.10 + Math.random() * 0.38);
+  const n = 42 + Math.floor(Math.random() * 26);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1.6 + Math.random() * 4.6;
+    fxParts.push({
+      x: x, y: y,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2,
+      life: 1, decay: 0.008 + Math.random() * 0.010,
+      size: 2 + Math.random() * 2.6,
+      color: FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)]
+    });
+  }
+}
+
+function fxTick(){
+  fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  fxParts = fxParts.filter(p => p.life > 0);
+  for (const p of fxParts) {
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.045; p.vx *= 0.985; p.vy *= 0.99;
+    p.life -= p.decay;
+    fxCtx.globalAlpha = Math.max(p.life, 0);
+    fxCtx.fillStyle = p.color;
+    fxCtx.beginPath();
+    fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    fxCtx.fill();
+  }
+  fxCtx.globalAlpha = 1;
+  if (Date.now() < fxUntil || fxParts.length) {
+    fxRaf = requestAnimationFrame(fxTick);
+  } else {
+    fxRaf = null;
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+}
+
+function startFireworks(){
+  stopFireworks();
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  fxResize();
+  fxUntil = Date.now() + 3600;
+  fxBurst(); fxBurst();
+  fxTimer = setInterval(() => {
+    if (Date.now() > fxUntil) { clearInterval(fxTimer); fxTimer = null; return; }
+    fxBurst();
+  }, 380);
+  fxRaf = requestAnimationFrame(fxTick);
+}
+
+function stopFireworks(){
+  if (fxTimer) { clearInterval(fxTimer); fxTimer = null; }
+  if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = null; }
+  fxParts = [];
+  fxUntil = 0;
+  if (fxCtx) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+}
 
 newGame();
 </script>
