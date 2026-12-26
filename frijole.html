@@ -514,12 +514,12 @@ function roll(){
   const tumble = setInterval(() => {
     dieEl.textContent = DIE_FACES[Math.floor(Math.random()*6)];
   }, 80);
-  /* …and as the clatter settles (~0.85s in) the die lands on the real
+  /* …and as the clatter settles (~0.95s in) the die lands on the real
      rolled face and the status calls the number — both stay up for the
      whole walk so the player can count the steps against the roll.
-     Calm pace, not a hurry-up game: ~400ms a space, with the last two
-     steps easing out (500ms, then 600ms) so the token settles onto its
-     space instead of stopping dead. A roll of 6 walks for ~2.3s. */
+     Calm pace, not a hurry-up game: ~550ms a space, with the last two
+     steps easing out (700ms, then 850ms) so the token settles onto its
+     space instead of stopping dead. A roll of 6 walks for ~3.2s. */
   setTimeout(() => {
     clearInterval(tumble);
     dieEl.textContent = DIE_FACES[steps-1];
@@ -535,11 +535,11 @@ function roll(){
         return;
       }
       const left = steps - done;
-      const delay = left === 1 ? 600 : left === 2 ? 500 : 400;
+      const delay = left === 1 ? 850 : left === 2 ? 700 : 550;
       setTimeout(stepOnce, delay);
     };
     stepOnce();
-  }, 850);
+  }, 950);
 }
 
 function land(){
