@@ -59,7 +59,8 @@
   @keyframes pulse { from { box-shadow:0 0 0 0 rgba(245,158,11,.0);} to { box-shadow:0 0 0 4px rgba(245,158,11,.75);} }
   .tile .bean {
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:clamp(24px, 7.5vw, 36px); background:rgba(255,255,255,.45);
+    font-size:clamp(38px, 11.5vw, 54px); background:rgba(255,255,255,.35);
+    text-shadow:0 2px 8px rgba(0,0,0,.45); pointer-events:none; z-index:2;
   }
   .tile.winline { background:#bbf7d0; border-color:#22c55e; }
   .tile.shake { animation:shake .3s; }
@@ -515,41 +516,62 @@ function land(){
   const verdict = document.getElementById("shVerdict");
   boardEl.querySelectorAll(".tile").forEach(t => t.classList.remove("pulse"));
   if (idx >= 0 && !beans.has(idx)) {
-    verdict.textContent = "🎯 It's on your card! Close this and tap it!";
-    verdict.className = "verdict yes";
+    /* Bean goes down BY ITSELF the moment the token lands on a card word —
+       no separate tap (Andy's rule, Dec 26, 2026: he landed on all three
+       top-row words, tapped nothing, and won nothing). */
+    beans.add(idx);
+    calledId = null;
+    sfxBean();
     const tiles = boardEl.querySelectorAll(".tile");
-    if (tiles[idx]) tiles[idx].classList.add("pulse");
-    statusEl.innerHTML = '<span class="good">🎯 ' + stripArt(wordOf(w)) + " is on your card — tap it for a bean!</span>";
+    if (tiles[idx]) {
+      const b = document.createElement("div");
+      b.className = "bean"; b.textContent = "🫘";
+      tiles[idx].appendChild(b);
+      tiles[idx].classList.add("pulse");
+      const tileRef = tiles[idx];
+      setTimeout(() => tileRef.classList.remove("pulse"), 1800);
+    }
+    flashEl.classList.remove("show"); void flashEl.offsetWidth; flashEl.classList.add("show");
+    verdict.textContent = "🎯 It's on your card — bean down! 🫘";
+    verdict.className = "verdict yes";
+    statusEl.innerHTML = '<span class="good">🎯 ' + stripArt(wordOf(w)) + " — bean down! 🫘</span>";
+    updateCount();
   } else if (idx >= 0 && beans.has(idx)) {
     verdict.textContent = "🫘 You already have this bean!";
     verdict.className = "verdict yes";
-    statusEl.innerHTML = "You already beaned " + stripArt(wordOf(w)) + ". Roll again!";
+    statusEl.innerHTML = "You already have " + stripArt(wordOf(w)) + " — bean's already on it. Roll again!";
+    sfxMiss();
   } else {
     verdict.textContent = "🍀 Not on your card — but now you know it!";
     verdict.className = "verdict no";
     statusEl.innerHTML = '<span class="learn">Not on your card — but now you know ' + stripArt(wordOf(w)) + ".</span>";
     sfxMiss();
   }
+  checkWin();
   sheetWrap.classList.add("open");
 }
 
 function tapTile(idx, tileEl){
+  /* Tapping a card tile only OPENS that word (story + Hear it) — a look,
+     never a bean. Beans are placed automatically in land(). */
   if (won) return;
-  if (calledId !== null && cardIds[idx] === calledId && !beans.has(idx)) {
-    beans.add(idx);
-    sfxBean();
-    tileEl.classList.remove("pulse");
-    const b = document.createElement("div");
-    b.className = "bean"; b.textContent = "🫘";
-    tileEl.appendChild(b);
-    flashEl.classList.remove("show"); void flashEl.offsetWidth; flashEl.classList.add("show");
-    statusEl.innerHTML = '<span class="good">¡Frijole! 🫘 Bean down on ' + stripArt(wordOf(byId[calledId])) + ". Roll again!</span>";
-    calledId = null;
-    updateCount();
-    checkWin();
-  } else if (!beans.has(idx)) {
-    tileEl.classList.remove("shake"); void tileEl.offsetWidth; tileEl.classList.add("shake");
+  const id = cardIds[idx];
+  if (!id) return;
+  const w = byId[id];
+  sheetWordId = id;
+  document.getElementById("shEmo").textContent = w.emo;
+  document.getElementById("shWord").textContent = wordOf(w);
+  document.getElementById("shEn").textContent = enClean(w);
+  document.getElementById("shStory").textContent = storyOf(w);
+  const verdict = document.getElementById("shVerdict");
+  if (beans.has(idx)) {
+    verdict.textContent = "🫘 Bean down — you have this one!";
+    verdict.className = "verdict yes";
+  } else {
+    verdict.textContent = "🎯 On your card — land on it out on the board and the bean drops by itself!";
+    verdict.className = "verdict yes";
   }
+  sheetWrap.classList.add("open");
 }
 
 function checkWin(){
