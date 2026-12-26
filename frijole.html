@@ -83,6 +83,10 @@
     border:2px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer;
     border-radius:16px; padding:10px 12px; font-size:13px; font-weight:800;
   }
+  #sndBtn {
+    border:2px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer;
+    border-radius:16px; padding:10px 11px; font-size:19px; line-height:1;
+  }
   #beanCount { text-align:center; font-size:12px; font-weight:800; color:#94a3b8; margin-top:5px; letter-spacing:1px; }
 
   /* word panel sheet */
@@ -155,6 +159,7 @@
 <div id="controls">
   <button id="rollBtn"><span id="die">🎲</span> Roll the dice</button>
   <button id="newBtn">🔀 New<br>card</button>
+  <button id="sndBtn" aria-label="Sound on or off">🔊</button>
 </div>
 <div id="beanCount">BEANS: 0 / 9 · THREE IN A ROW WINS</div>
 
@@ -303,6 +308,115 @@ const beanCountEl = document.getElementById("beanCount");
 const sheetWrap = document.getElementById("sheetWrap");
 const flashEl = document.getElementById("flash");
 
+/* ---------- sound effects (all synthesized with WebAudio — no audio files) ---------- */
+let audioCtx = null;
+let soundOn = true;
+try { soundOn = localStorage.getItem("frijole-sound") !== "off"; } catch(e) { /* storage unavailable */ }
+const sndBtn = document.getElementById("sndBtn");
+let fanfareOscs = [];
+
+/* Create/resume the AudioContext lazily — only ever called from inside a
+   user gesture (or while one is already running), per autoplay policy. */
+function ensureAudio(){
+  if (!soundOn) return null;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch(e) { return null; }
+}
+
+function tone(freq, t0, dur, type, vol, slideTo, track){
+  if (!audioCtx) return;
+  try {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(slideTo, 1), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+    if (track) fanfareOscs.push(o);
+  } catch(e) { /* ignore */ }
+}
+
+function noiseClick(t0, dur, vol, freq){
+  if (!audioCtx) return;
+  try {
+    const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1;
+    const g = audioCtx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(t0);
+  } catch(e) { /* ignore */ }
+}
+
+/* dice rattling: a scatter of short clicks over ~0.45s */
+function sfxDice(){
+  if (!ensureAudio()) return;
+  const t = audioCtx.currentTime;
+  const hits = [0, 0.055, 0.12, 0.175, 0.25, 0.315, 0.40];
+  hits.forEach((dt, i) => noiseClick(t + dt, 0.03, 0.24 - i * 0.014, 1200 + Math.random() * 1500));
+}
+
+/* one soft pop per board space as the token hops */
+function sfxStep(){
+  if (!ensureAudio()) return;
+  const t = audioCtx.currentTime;
+  tone(500 + Math.random() * 140, t, 0.055, "triangle", 0.20, 280);
+}
+
+/* warm plop when a bean goes down */
+function sfxBean(){
+  if (!ensureAudio()) return;
+  const t = audioCtx.currentTime;
+  tone(320, t, 0.18, "sine", 0.38, 85);
+  tone(150, t, 0.13, "triangle", 0.14, 65);
+}
+
+/* gentle low two-note blip — not on your card (kind, not a buzzer) */
+function sfxMiss(){
+  if (!ensureAudio()) return;
+  const t = audioCtx.currentTime;
+  tone(233, t, 0.13, "sine", 0.15);
+  tone(185, t + 0.11, 0.19, "sine", 0.15);
+}
+
+/* short happy fanfare for the win, timed with the fireworks */
+function sfxWin(){
+  if (!ensureAudio()) return;
+  fanfareOscs = [];
+  const t = audioCtx.currentTime;
+  const arp = [523.25, 659.25, 783.99, 1046.50];
+  arp.forEach((f, i) => tone(f, t + i * 0.12, 0.22, "triangle", 0.22, null, true));
+  arp.forEach(f => tone(f, t + 0.52, 0.75, "triangle", 0.13, null, true));
+  tone(1318.50, t + 0.52, 0.5, "sine", 0.08, null, true);
+}
+
+function stopFanfare(){
+  fanfareOscs.forEach(o => { try { o.stop(); } catch(e) { /* already stopped */ } });
+  fanfareOscs = [];
+}
+
+function refreshSndBtn(){ sndBtn.textContent = soundOn ? "🔊" : "🔇"; }
+sndBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("frijole-sound", soundOn ? "on" : "off"); } catch(e) { /* ignore */ }
+  refreshSndBtn();
+  if (soundOn) { ensureAudio(); sfxStep(); } else { stopFanfare(); }
+});
+refreshSndBtn();
+
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function stripArt(w){ return w.replace(/^(el|la|los|las|ka|ke|nā)\s+/,""); }
 function wordOf(w){ return lang==="es" ? w.es : w.haw; }
@@ -316,6 +430,7 @@ function newGame(){
   loopIds = shuffle(cardIds.concat(extras));
   document.getElementById("winWrap").classList.remove("open");
   stopFireworks();
+  stopFanfare();
   sheetWrap.classList.remove("open");
   statusEl.innerHTML = "Roll the dice to start your trip around the board!";
   buildBoard();
@@ -367,6 +482,7 @@ function roll(){
   if (rolling || won) return;
   sheetWrap.classList.remove("open");
   rolling = true; rollBtn.disabled = true;
+  sfxDice();
   const steps = 1 + Math.floor(Math.random()*6);
   let done = 0;
   statusEl.textContent = "Rolling…";
@@ -374,6 +490,7 @@ function roll(){
     pos = (pos + 1) % loopIds.length;
     dieEl.textContent = DIE_FACES[Math.floor(Math.random()*6)];
     refreshToken();
+    sfxStep();
     done++;
     if (done >= steps) {
       clearInterval(timer);
@@ -381,7 +498,7 @@ function roll(){
       rolling = false; rollBtn.disabled = false;
       land();
     }
-  }, 190);
+  }, 155);
 }
 
 function land(){
@@ -411,6 +528,7 @@ function land(){
     verdict.textContent = "🍀 Not on your card — but now you know it!";
     verdict.className = "verdict no";
     statusEl.innerHTML = '<span class="learn">Not on your card — but now you know ' + stripArt(wordOf(w)) + ".</span>";
+    sfxMiss();
   }
   sheetWrap.classList.add("open");
 }
@@ -419,6 +537,7 @@ function tapTile(idx, tileEl){
   if (won) return;
   if (calledId !== null && cardIds[idx] === calledId && !beans.has(idx)) {
     beans.add(idx);
+    sfxBean();
     tileEl.classList.remove("pulse");
     const b = document.createElement("div");
     b.className = "bean"; b.textContent = "🫘";
@@ -445,6 +564,7 @@ function checkWin(){
           : "🌺 Hawaiian card — mahalo for playing!";
         document.getElementById("winWrap").classList.add("open");
         startFireworks();
+        sfxWin();
       }, 650);
       return;
     }
