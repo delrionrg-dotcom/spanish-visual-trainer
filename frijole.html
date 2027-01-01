@@ -96,26 +96,35 @@
   }
   #sheetWrap.open { display:block; }
   #sheet {
-    position:absolute; left:0; right:0; bottom:0; max-height:64dvh; overflow-y:auto;
-    background:#f8fafc; color:#0f172a; border-radius:22px 22px 0 0; padding:16px 18px 20px;
+    position:absolute; left:0; right:0; bottom:0; max-height:84dvh; overflow-y:auto;
+    background:#f8fafc; color:#0f172a; border-radius:22px 22px 0 0; padding:14px 16px 16px;
     max-width:520px; margin:0 auto; box-shadow:0 -8px 30px rgba(0,0,0,.5);
   }
-  #sheet .emo { font-size:56px; text-align:center; line-height:1.1; }
-  #sheet .word { text-align:center; font-size:27px; font-weight:900; margin-top:2px; }
+  #sheet .emo { font-size:46px; text-align:center; line-height:1.1; }
+  #sheet .word { text-align:center; font-size:25px; font-weight:900; margin-top:2px; }
   #sheet .en { text-align:center; font-size:14px; font-weight:700; color:#64748b; }
-  #sheet .verdict { text-align:center; font-size:16px; font-weight:900; margin-top:8px; }
+  #sheet .verdict { text-align:center; font-size:16px; font-weight:900; margin-top:6px; }
   #sheet .verdict.yes { color:#15803d; } #sheet .verdict.no { color:#b45309; }
   #story {
-    margin-top:10px; background:#fef3c7; border:2px solid #fcd34d; border-radius:14px; padding:10px 12px;
-    font-size:14.5px; line-height:1.45; font-weight:600; color:#451a03;
+    margin-top:9px; background:#fef3c7; border:2px solid #fcd34d; border-radius:14px; padding:9px 11px;
+    font-size:14px; line-height:1.4; font-weight:600; color:#451a03;
   }
   #story .storylabel { display:block; font-size:10px; font-weight:900; letter-spacing:2px; color:#b45309; margin-bottom:3px; }
-  .sheetbtns { display:flex; gap:8px; margin-top:12px; }
+  .sheetbtns { display:flex; gap:8px; margin-top:9px; }
   .sheetbtns button {
-    flex:1; border:none; cursor:pointer; border-radius:14px; padding:13px 8px; font-size:15px; font-weight:900;
+    flex:1; border:none; cursor:pointer; border-radius:14px; padding:11px 8px; font-size:15px; font-weight:900;
   }
   #hearBtn { background:#0f172a; color:#fbbf24; }
+  #moreBtn { background:#334155; color:#f1f5f9; }
+  #sentBtn { background:#155e75; color:#f0f9ff; }
   #closeSheetBtn { background:#f59e0b; color:#0f172a; }
+  #sentBox {
+    display:none; margin-top:9px; background:#e0f2fe; border:2px solid #38bdf8; border-radius:14px; padding:9px 11px;
+  }
+  #sentBox.show { display:block; }
+  #sentBox .storylabel { display:block; font-size:10px; font-weight:900; letter-spacing:2px; color:#0369a1; margin-bottom:3px; }
+  #shSent { font-size:15.5px; font-weight:800; line-height:1.35; color:#0c4a6e; }
+  #shSentEn { font-size:13px; font-weight:600; color:#475569; margin-top:2px; }
 
   /* win overlay */
   #winWrap {
@@ -128,6 +137,20 @@
   #winBox .big { font-size:42px; font-weight:900; color:#b45309; letter-spacing:1px; }
   #winBox p { font-weight:700; color:#475569; margin-top:6px; font-size:15px; }
   #winBox #winLang { color:#b45309; font-weight:800; }
+  #winTeach { margin-top:12px; border-top:2px solid #e2e8f0; padding-top:10px; }
+  #winTeach .wemo { font-size:42px; line-height:1.1; }
+  #winTeach .wword { font-size:24px; font-weight:900; margin-top:2px; }
+  #winTeach .wen { font-size:13px; font-weight:700; color:#64748b; }
+  #winTeach .wverdict { font-size:13.5px; font-weight:800; color:#15803d; margin-top:3px; }
+  #winStoryBox {
+    margin-top:8px; text-align:left; background:#fef3c7; border:2px solid #fcd34d; border-radius:14px; padding:9px 11px;
+    font-size:13.5px; line-height:1.4; font-weight:600; color:#451a03;
+  }
+  #winStoryBox .storylabel { display:block; font-size:10px; font-weight:900; letter-spacing:2px; color:#b45309; margin-bottom:3px; }
+  #winHearBtn {
+    margin-top:10px; width:100%; border:none; cursor:pointer; border-radius:14px; padding:12px;
+    background:#0f172a; color:#fbbf24; font-size:15px; font-weight:900;
+  }
   #againBtn {
     margin-top:16px; width:100%; border:none; cursor:pointer; border-radius:14px; padding:14px;
     background:#f59e0b; color:#0f172a; font-size:17px; font-weight:900;
@@ -170,9 +193,16 @@
     <div class="word" id="shWord"></div>
     <div class="en" id="shEn"></div>
     <div class="verdict" id="shVerdict"></div>
-    <div id="story"><span class="storylabel">📖 WORD STORY</span><span id="shStory"></span></div>
+    <div id="story"><span class="storylabel" id="storyLabel">📖 WORD STORY</span><span id="shStory"></span></div>
+    <div id="sentBox"><span class="storylabel">💬 IN A SENTENCE</span><div id="shSent"></div><div id="shSentEn"></div></div>
     <div class="sheetbtns">
       <button id="hearBtn">🔊 Hear it</button>
+      <button id="moreBtn">📚 More</button>
+    </div>
+    <div class="sheetbtns">
+      <button id="sentBtn">💬 Say it in a sentence</button>
+    </div>
+    <div class="sheetbtns">
       <button id="closeSheetBtn">👀 Look at my card</button>
     </div>
   </div>
@@ -184,6 +214,14 @@
     <div class="big">¡FRIJOLES! 🎉</div>
     <p>You got three in a row — you win!<br>Just like Linda “La Güera” taught us.</p>
     <p id="winLang"></p>
+    <div id="winTeach">
+      <div class="wemo" id="winEmo"></div>
+      <div class="wword" id="winWord"></div>
+      <div class="wen" id="winEn"></div>
+      <div class="wverdict">🫘 The bean that won it!</div>
+      <div id="winStoryBox"><span class="storylabel">📖 WORD STORY</span><span id="winStory"></span></div>
+      <button id="winHearBtn">🔊 Hear it</button>
+    </div>
     <button id="againBtn">▶ Play again</button>
     <a id="homeBtn" href="index.html">🏠 Trainer home</a>
   </div>
@@ -283,8 +321,101 @@ const WORDS = [
 ["mariposa","🦋","the butterfly","la mariposa","ka pulelehua","From a children's call: “María, pósate” — “Mary, land here!” Kids called it to butterflies, and María-pósate melted into mariposa.","Pu-le-le-hua — four light syllables with wings. The word itself flutters."]
 ];
 
+/* Deeper origin story + example sentence for every word, both languages.
+   dEs/dHaw: the longer story behind the “More” button. sEs/sHaw: the word
+   in a real sentence (what “Say it in a sentence” shows and speaks);
+   sEn: the English translation of that sentence. */
+const MORE = {
+"llaves":{dEs:"Roman keys were big iron hooks, and the servant who carried the master's keys held real power. Spanish still honors guests with “las llaves de la ciudad” — the keys to the city.",dHaw:"In old Hawaiʻi, houses rarely had locks at all — they stood open to the trade winds. Keys arrived with ships and wooden doors, and kī came with them, straight from the English word “key.”",sEs:"No encuentro las llaves del carro.",sHaw:"ʻAʻole i loaʻa iaʻu nā kī o ke kaʻa.",sEn:"I can't find the car keys."},
+"cartera":{dEs:"Before wallets held money, they held letters — cartera comes from carta, a letter or paper. In Spain a schoolchild's book bag is also a cartera: the paper-carrier grew up.",dHaw:"Hawaiians once carried valuables in woven lauhala pouches. The ʻeke kālā does the same job — a woven idea in a modern bag: money inside, hands free.",sEs:"Guardo el dinero en la cartera.",sHaw:"Hoʻokomo au i ke kālā i loko o ka ʻeke kālā.",sEn:"I keep the money in the wallet."},
+"telefono":{dEs:"When the telephone arrived in Spain in the 1870s, some called it “el hilo que habla” — the thread that talks. Teléfono won, and the far-away sound now fits in a pocket.",dHaw:"Telephones reached Honolulu in the 1880s, making it one of the first cities in the world to have them. Kelepona was borrowed whole and softened into Hawaiian sounds.",sEs:"El teléfono está sonando.",sHaw:"Ke kani nei ke kelepona.",sEn:"The phone is ringing."},
+"lentes":{dEs:"The first glasses, made in Italy around 1286, had no arms — you pinched them onto your nose or held them up by hand. Each little glass disc looked like a lentil, so the lens kept the lentil's name.",dHaw:"Aniani is glass, and also a mirror — anything clear you can see through or into. Makaaniani puts that glass right over the maka, the eyes.",sEs:"Necesito los lentes para leer.",sHaw:"Pono iaʻu nā makaaniani no ka heluhelu.",sEn:"I need my glasses to read."},
+"reloj":{dEs:"Reloj came into Spanish through Catalan rellotge, from Latin horologium. English “clock” took a different road — it comes from a word for bell, because clocks struck bells before they had hands.",dHaw:"Hawaiians once told time by the sun, the stars, and the tides. The uaki was a new kind of sun you could carry on your wrist.",sEs:"El reloj marca las tres.",sHaw:"Hōʻike ka uaki i ka hola ʻekolu.",sEn:"The watch shows three o'clock."},
+"mochila":{dEs:"Some trace mochila to the Basque motxil, a farm errand boy; others to mocha, cut or cropped — a bundle cut down to carryable size. Either way, it is the load somebody carries for the group.",dHaw:"A hāʻawe was a bundle tied with cord and carried on the back — kalo, sweet potatoes, firewood. The ʻeke hāʻawe is that same bundle, now with zippers.",sEs:"La mochila pesa mucho hoy.",sHaw:"Kaumaha ka ʻeke hāʻawe i kēia lā.",sEn:"The backpack is heavy today."},
+"cargador":{dEs:"Cargar also means to carry a load on your back, and in some ports un cargador is the man who carries cargo. Your little charger hauls electricity the way he hauled crates.",dHaw:"Uila is lightning — the sky's electricity. A mea hoʻopiha uila bottles a tiny, polite piece of that lightning and feeds it to your phone.",sEs:"¿Tienes el cargador del teléfono?",sHaw:"Loaʻa iā ʻoe ka mea hoʻopiha uila o ke kelepona?",sEn:"Do you have the phone charger?"},
+"botella":{dEs:"Butticula shrank from Latin into Spanish botella — and into English “bottle” too; the words are cousins. A botella de agua was once leather or glass; the word survived every material.",dHaw:"Wai is so precious that fresh-water springs had guardians and kapu. An ʻōmole wai carries that treasure the way a gourd calabash once did.",sEs:"Llena la botella de agua, por favor.",sHaw:"E hoʻopiha i ka ʻōmole wai, ke ʻoluʻolu.",sEn:"Fill the water bottle, please."},
+"martillo":{dEs:"Martellus is Late Latin, most likely kin to marculus, a little hammer, from a root meaning to pound or crush. Judges and auctioneers still settle a whole room with one knock of a little martillo — the gavel.",dHaw:"Before metal, Hawaiians shaped stone adzes and beat kapa cloth with wooden mallets. The hāmare brought iron to the same old pounding rhythm.",sEs:"Pásame el martillo y los clavos.",sHaw:"E hāʻawi mai i ka hāmare a me nā kui.",sEn:"Pass me the hammer and the nails."},
+"destornillador":{dEs:"Tornillo is a little torno — a lathe, a turning tool — because a screw's thread is carved by turning. Add des-, the undoing prefix, and you get the un-turner: destornillador.",dHaw:"Wili also means a whirlpool and a drill. When the word spins in your mouth — wi-li — you can almost see the screw turning.",sEs:"El destornillador está en la caja.",sHaw:"Aia ka wili i loko o ka pahu.",sEn:"The screwdriver is in the box."},
+"llave":{dEs:"La llave inglesa is not from England alone — the adjustable wrench was perfected by English and Swedish makers, and Spanish named it for the English style. One word, llave, opens doors and turns bolts.",dHaw:"Kī wili joins two worlds in one tool: kī from the English “key,” wili the pure Hawaiian word for turning.",sEs:"Uso la llave inglesa para el tornillo.",sHaw:"Hoʻohana au i ke kī wili no ke kui.",sEn:"I use the wrench for the bolt."},
+"alicates":{dEs:"Arabic al-laqqāṭ reached Spanish during the centuries of al-Andalus. Dozens of Spanish tool and farm words still begin with al- — the Arabic article that moved in and never left.",dHaw:"ʻŪpā were tongs for lifting hot stones from the imu oven. Add hao, iron, and the old fire tongs become pliers — same grip, new metal.",sEs:"Sujeta el cable con los alicates.",sHaw:"E paʻa i ke kaula uila me ka ʻūpā hao.",sEn:"Hold the wire with the pliers."},
+"cinta":{dEs:"Cinta also means a ribbon, a film, and a cassette tape — everything long, flat, and wound up. La cinta métrica is the measuring ribbon that rolls itself home.",dHaw:"Hawaiians measured with kaula, cord, and with the body — the muku, the span between outstretched arms. A kaula ana is that old cord with numbers printed on it.",sEs:"Mide la tabla con la cinta métrica.",sHaw:"E ana i ka papa me ke kaula ana.",sEn:"Measure the board with the tape measure."},
+"sierra":{dEs:"Look at a photo of the Sierra Nevada: jagged white teeth along the sky. Spanish explorers named whole mountain ranges sierras because a ridgeline is a saw, seen from far away.",dHaw:"The oldest saws in Hawaiʻi were shark-tooth tools — teeth set in wood. Pahi olo describes the motion every saw still makes: rub, rub, back and forth.",sEs:"Corta la madera con la sierra.",sHaw:"E ʻoki i ka lāʻau me ka pahi olo.",sEn:"Cut the wood with the saw."},
+"caja":{dEs:"Capsa also gives English “case” — and “cash,” because the cash register began as a cash box. La caja de herramientas is the case that keeps every tool in its place.",dHaw:"Pahu is also a drum — the great pahu that carries the hula beat. A box that holds things, whether tools or music.",sEs:"La caja de herramientas está en el carro.",sHaw:"Aia ka pahu hāmeʻa i loko o ke kaʻa.",sEn:"The toolbox is in the car."},
+"cuchillo":{dEs:"Cultellus is the small form of culter, a knife or plow blade. Spanish softened it to cuchillo — the same little blade, now at every table in the Spanish-speaking world.",dHaw:"A pahi was once a shark-tooth knife or a stone blade. Today one word covers the kitchen knife and the fisherman's blade down at the shore.",sEs:"El cuchillo corta el pan.",sHaw:"ʻOki ka pahi i ka palaoa.",sEn:"The knife cuts the bread."},
+"tenedor":{dEs:"Forks reached Spain's tables late — rich Italians used them by the 1500s while most people still ate with a spoon and their fingers. The tenedor, the holder, finally held on.",dHaw:"ʻŌ is also a piercing spear and the poke of a finger. In old Hawaiʻi food was eaten with the hands — the ʻō arrived with new table manners.",sEs:"El tenedor está junto al plato.",sHaw:"Aia ka ʻō ma ka ʻaoʻao o ka pā.",sEn:"The fork is next to the plate."},
+"cuchara":{dEs:"Cochlear comes from cochlea, a snail — Roman spoons were sized to winkle snails and eggs from their shells. Your soup spoon carries a snail in its family tree.",dHaw:"Puna also names the famous springs of Hawaiʻi, places where fresh water rises. A spoon and a spring both deliver something life-giving.",sEs:"La cuchara está en la mesa.",sHaw:"Aia ke puna ma luna o ka pākaukau.",sEn:"The spoon is on the table."},
+"plato":{dEs:"Un plato is also the dish itself — the food and the plate share one word in Spanish, and el primer plato is the first course. A good plate is judged by what it carries.",dHaw:"Pā is also a fence and a wall — flat things that stand or lie in a line. On the table, the pā lies flat and carries dinner.",sEs:"El plato está vacío.",sHaw:"Hakahaka ka pā.",sEn:"The plate is empty."},
+"vaso":{dEs:"Vasum is the root of English “vase” and “vessel” too. In Spain un vaso is a drinking glass; the same word family holds flowers, ships, and your morning juice.",dHaw:"Before glass, Hawaiians drank from ipu — gourds — and from coconut shells. The kīʻaha is the gourd's glass grandchild.",sEs:"Un vaso de agua, por favor.",sHaw:"Hoʻokahi kīʻaha wai, ke ʻoluʻolu.",sEn:"A glass of water, please."},
+"sarten":{dEs:"Sartago is so old that a Roman cook would recognize sartén instantly. The accent on the end — sar-TÉN — is the Spanish drumbeat added across two thousand years.",dHaw:"Palai is frying — the sizzle of fish or bananas in a hot pan. Pā palai names the pan by the sound it makes at dinner time.",sEs:"Fríe el huevo en la sartén.",sHaw:"E palai i ka hua i loko o ka pā palai.",sEn:"Fry the egg in the frying pan."},
+"olla":{dEs:"Olla also names the stew itself — una olla can be the pot and the party inside it. Every culture's pot keeps one ancient shape, and this word has ridden along in all of them.",dHaw:"The first ipu were gourds, used for water, food, and drums. When iron pots arrived, ipu hao married the old container word to the new metal.",sEs:"La olla está en la cocina.",sHaw:"Aia ka ipu hao i loko o ka lumi kuke.",sEn:"The pot is in the kitchen."},
+"manzana":{dEs:"Manzana also means a city block in Spanish — the city is cut into “apples.” And la manzana de Adán is the Adam's apple. One fruit, three jobs.",dHaw:"Apples were a new fruit in Hawaiʻi, so ʻāpala simply borrowed the English name. Some words travel with the thing itself, like seeds in a traveler's pocket.",sEs:"La manzana es roja y dulce.",sHaw:"ʻUlaʻula a momona ka ʻāpala.",sEn:"The apple is red and sweet."},
+"platano":{dEs:"In Spain el plátano is the banana, but in much of Latin America el plátano is the cooking plantain and la banana is the sweet one. The same Greek plane tree watches over both.",dHaw:"Maiʻa was one of the canoe plants, carried across the Pacific by voyagers. There were once dozens of Hawaiian banana varieties, each with its own name.",sEs:"El plátano está maduro.",sHaw:"Pala ka maiʻa.",sEn:"The banana is ripe."},
+"naranja":{dEs:"The word began as Sanskrit nāraṅga, crossed Persia and Arabia, and reached Spain as naranja. English lost the first n — “a norange” became “an orange” — but Spanish kept it.",dHaw:"ʻAlani is also a native Hawaiian tree with hard, fragrant wood. The fruit may have borrowed the tree's name — or the sound of “orange” landed on a word already growing here.",sEs:"La naranja tiene mucho jugo.",sHaw:"Nui ka wai o ka ʻalani.",sEn:"The orange has a lot of juice."},
+"pan":{dEs:"Pan is one of the oldest words you will ever say — panis in Latin, and behind it an even older root for food and grain. And pan dulce is sweet bread: pan is never just bread, it is the meal itself.",dHaw:"Palaoa names the flour first, then the bread made from it. Hawaiʻi had no wheat — flour arrived by ship, and the word stretched from powder to loaf.",sEs:"El pan está caliente.",sHaw:"Wela ka palaoa.",sEn:"The bread is warm."},
+"queso":{dEs:"Caseus also hides in “casein,” the protein in cheese. And in Mexico, say queso when the camera clicks and everyone smiles — cheese makes people grin in two languages.",dHaw:"There were no cows in old Hawaiʻi, so cheese needed a brand-new word. Waiūpaʻa builds it from scratch: milk, made solid. A definition you can eat.",sEs:"El queso está en el plato.",sHaw:"Aia ka waiūpaʻa ma luna o ka pā.",sEn:"The cheese is on the plate."},
+"leche":{dEs:"From Latin lac came leche, lait in French, and the latte in your coffee cup. In Spain leche also names luck — tener buena leche is to be lucky.",dHaw:"Waiū joins wai, liquid, with ū, the breast — the same ū in waiūpaʻa, cheese. One root feeds the baby and fills the glass.",sEs:"La leche está fría.",sHaw:"Anu ka waiū.",sEn:"The milk is cold."},
+"huevo":{dEs:"Ovum gives us oval and ovary — and huevo's h is silent, a spelling fossil. The word huevo begins with a letter you never hear.",dHaw:"Hua covers eggs, fruit, seeds, and even results — your hua is what your work produces. One word for every kind of beginning.",sEs:"El huevo está en la sartén.",sHaw:"Aia ka hua i loko o ka pā palai.",sEn:"The egg is in the frying pan."},
+"tomate":{dEs:"Nahuatl tomatl traveled to Europe in the 1500s, and Italians called the fruit pomo d'oro — golden apple — because the first ones they grew were yellow. The red kind won later.",dHaw:"ʻŌhiʻa is a famous native tree, and lomi means to rub or massage. The ʻōhiʻa lomi is the tomato you rub into lomi salmon with your hands.",sEs:"El tomate es para la ensalada.",sHaw:"No ka salaki ka ʻōhiʻa lomi.",sEn:"The tomato is for the salad."},
+"camisa":{dEs:"Camisia was a soldier's linen shirt in late Rome. Camisa, French chemise, and camisole all slept in the same drawer — one shirt, many languages.",dHaw:"The palaka shirt — blue-and-white checks, tough cotton — was the uniform of plantation workers and paniolo. The word palaka now means that shirt itself: a Hawaiʻi classic.",sEs:"La camisa es azul.",sHaw:"Polū ka palaka.",sEn:"The shirt is blue."},
+"pantalon":{dEs:"Pantalone was the foolish old merchant of Italian stage comedy, famous for his long, skinny trousers. Fashion took the joke seriously, and the clown's name now dresses half the world.",dHaw:"Lole wāwae builds the word from what it is: cloth for the legs. Old Hawaiʻi wore malo and pāʻū; trousers arrived with sailors, and the new cloth got a clear Hawaiian name.",sEs:"El pantalón es nuevo.",sHaw:"Hou ka lole wāwae.",sEn:"The pants are new."},
+"zapatos":{dEs:"Zapato may come from Arabic ṣabbāṭ, but some word detectives hear an old sound-word in it — the slap of a shoe on stone. The case stays half-open; the shoes keep walking either way.",dHaw:"Bare feet were normal in old Hawaiʻi; sandals were woven from ti leaf or hau bark. Kāmaʻa came in with leather shoes and stayed for every shoe since.",sEs:"Los zapatos están en la puerta.",sHaw:"Aia nā kāmaʻa ma ka puka.",sEn:"The shoes are by the door."},
+"calcetines":{dEs:"Calza once covered the whole leg — stockings, leggings, even trousers in old Spanish. Calcetín is its small grandson: the little leg-cover that now stops at the ankle.",dHaw:"Kākini bends “stockings” into Hawaiian mouth-shapes — no st, no hard endings. Borrowed words get a Hawaiian haircut: every syllable open and singable.",sEs:"Los calcetines están limpios.",sHaw:"Maʻemaʻe nā kākini.",sEn:"The socks are clean."},
+"chaqueta":{dEs:"Jaque was a short soldier's jacket, possibly named for Jacques, the everyday French working man. His little jacket — jaquette — crossed into Spanish as chaqueta.",dHaw:"Kuka is a short word for a short, warm jacket. In Hawaiʻi a jacket is for rainy Hilo days and cool Haleakalā mornings.",sEs:"La chaqueta es para el frío.",sHaw:"No ke anu ke kuka.",sEn:"The jacket is for the cold."},
+"sombrero":{dEs:"In Spanish any hat is un sombrero, but el sombrero de paja — the wide straw one — is the true shade-maker the word was born for. Sombra, shade, does all the work.",dHaw:"Pāpale also means to ward off or defend — a hat defends you from the sun. Woven lauhala pāpale kept the same promise in old Hawaiʻi.",sEs:"El sombrero da sombra.",sHaw:"Hāʻawi ka pāpale i ka malu.",sEn:"The hat gives shade."},
+"silla":{dEs:"Sella also gave English “saddle” and “seat” — all grandchildren of the old root sed-, to sit. Sit, seat, saddle, silla: one family, all sitting down.",dHaw:"Noho is a whole posture of life: to sit, to stay, to live in a place. A noho is where you sit; a noho lōʻihi, the sofa, is where you stay a while.",sEs:"La silla está junto a la mesa.",sHaw:"Aia ka noho ma ka ʻaoʻao o ka pākaukau.",sEn:"The chair is next to the table."},
+"cama":{dEs:"Cama may come from an old Iberian word, or from Latin camba, a leg or bend — the low frame your legs climb into. Two thousand years of sleep have not worn the word out.",dHaw:"Moe is sleep, a dream, and lying down — and moe moe is what you tell a child at bedtime. Ka moe is the place where the moe happens.",sEs:"La cama es grande y cómoda.",sHaw:"Nui a ʻoluʻolu ka moe.",sEn:"The bed is big and comfortable."},
+"puerta":{dEs:"Porta also gives us “porter,” the door-keeper, and “opportunity” — the opening that comes to your door. Every puerta is a small port where people and luck arrive.",dHaw:"Puka also means to emerge, to come through, to graduate — students puka from school. A door is not just an opening; it is where you come out changed.",sEs:"Abre la puerta, por favor.",sHaw:"E wehe i ka puka, ke ʻoluʻolu.",sEn:"Open the door, please."},
+"ventana":{dEs:"Before glass, a ventana was closed with wooden shutters against the very wind it was named for. The word still leans into the breeze: ventus lives in “ventilation” too.",dHaw:"Old Hawaiian houses had no windows — the walls were laced poles that let air drift through. The pukaaniani, the glass opening, arrived with wooden houses and stayed.",sEs:"La ventana está abierta.",sHaw:"Wehe ka pukaaniani.",sEn:"The window is open."},
+"lampara":{dEs:"Lampas was a torch carried in Greek processions — the Olympic torch still runs with it. Lámpara kept the fire, lost the running, and now glows quietly beside your bed.",dHaw:"Kukui nuts are so oily that a string of them burns for hours, one nut at a time — the original lamp that refilled itself. Kukui is also a symbol of enlightenment: light for the mind.",sEs:"Enciende la lámpara, por favor.",sHaw:"E hoʻā i ke kukui, ke ʻoluʻolu.",sEn:"Turn on the lamp, please."},
+"espejo":{dEs:"Speculum gives us “speculate” — to look and wonder. The first espejos were polished bronze; the mirror has always been a tool for looking twice.",dHaw:"Aniani is glass, mirror, and clear-as-a-window — anything that shows you the world or yourself. Still water was Hawaiʻi's first aniani.",sEs:"El espejo está en el baño.",sHaw:"Aia ke aniani i loko o ka lumi ʻauʻau.",sEn:"The mirror is in the bathroom."},
+"sofa":{dEs:"A ṣuffa was a raised bench in a palace or mosque where guests sat on cushions. The word rode the trade routes into Turkish, French, and Spanish — sofá — carrying the cushions with it.",dHaw:"Noho lōʻihi stretches the sitting word long — a seat built for lingering. It is the guest seat, the nap seat, the story-telling seat.",sEs:"El sofá es para los invitados.",sHaw:"No nā malihini ka noho lōʻihi.",sEn:"The sofa is for the guests."},
+"carro":{dEs:"Carrus was a Celtic wagon that Rome adopted — the word rolled from Gaul into Latin, then into Spanish carro and English “car.” The wagon never stopped; it just got an engine.",dHaw:"Kaʻa means to roll — the moon kaʻa across the sky. When the first wagons rolled into Hawaiʻi, the rolling word was ready for them.",sEs:"El carro está en la calle.",sHaw:"Aia ke kaʻa ma ke alanui.",sEn:"The car is on the street."},
+"llanta":{dEs:"Jante in French was the wooden rim of the wheel; Spanish llanta took the rim, then the iron tire, then the rubber one. In Mexico la llanta is the whole tire — the rim kept growing.",dHaw:"Huila softens “wheel” — the wh and the long ee stretched into hu-i-la. Wagon wheels first, then car tires: the word kept rolling with each new ride.",sEs:"La llanta necesita aire.",sHaw:"Pono ka huila i ka ea.",sEn:"The tire needs air."},
+"semaforo":{dEs:"Railways used semáforos first — signal arms that rose and fell beside the tracks. The street version traded arms for lights but kept the Greek name: the sign-bearer on the corner.",dHaw:"Kukui kāʻokoʻa — the light that stands apart and gives orders. Kāʻokoʻa means separate, distinct: this kukui does not light your way, it stops you and starts you.",sEs:"El semáforo está en rojo.",sHaw:"ʻUlaʻula ke kukui kāʻokoʻa.",sEn:"The traffic light is red."},
+"calle":{dEs:"Callis was a narrow track — for cattle, for carts. Spanish calle widened it into every street in every town: each one began as a path that feet wore into the ground.",dHaw:"Alanui joins ala, path, with nui, great — the great path. In old Hawaiʻi, ala also meant a course, a way of life: your road and your path are the same word.",sEs:"La calle es tranquila hoy.",sHaw:"Mālie ke alanui i kēia lā.",sEn:"The street is quiet today."},
+"puente":{dEs:"Pons also gives us “pontiff” — the pope as bridge-builder between earth and heaven — and “pontoon,” the floating bridge. El puente holds them all up.",dHaw:"Alahaka: ala, a path, over haka, a raised frame or shelf. Hawaiian bridges crossed gulches on just such frames — a ladder laid flat over the water.",sEs:"El puente cruza el río.",sHaw:"Keʻa ke alahaka i ka muliwai.",sEn:"The bridge crosses the river."},
+"gasolinera":{dEs:"The ending -era makes places and people: una panadera sells bread, una gasolinera sells gasoline. Spanish builds half its map out of endings like this.",dHaw:"Hale kūʻai ʻaila reads like a sign: house, sells, oil. Hawaiian compound words are little labels that tell you exactly what a place does.",sEs:"La gasolinera está cerca.",sHaw:"Kokoke ka hale kūʻai ʻaila.",sEn:"The gas station is nearby."},
+"computadora":{dEs:"The first “computers” were people — clerks who computed tables by hand for a living. La computadora took the counters' job, and their title too.",dHaw:"Lolouila is famous because it is a perfect Hawaiian invention: lolo, brain, plus uila, lightning. Not borrowed — built. The electric brain thinks at lightning speed.",sEs:"La computadora es nueva.",sHaw:"Hou ka lolouila.",sEn:"The computer is new."},
+"pantalla":{dEs:"Some link pantalla to a cloth hung before a lamp to soften its glare — a shade. From lampshade to glowing screen: the pantalla still stands between you and the light.",dHaw:"Pale is a shield, a guard, a protection. Ka pale, the screen, guards your eyes while it shows the picture — protection that glows.",sEs:"La pantalla brilla.",sHaw:"Mālamalama ka pale.",sEn:"The screen is bright."},
+"teclado":{dEs:"Tecla may imitate the click of a key — a little sound-word. Piano keys were teclas first; the typewriter and the computer borrowed the whole teclado, clicks and all.",dHaw:"Papa pihi: papa is the flat board — also a reef, a class, a rank. Pihi are buttons. The keyboard is the board where the buttons live in rows.",sEs:"El teclado tiene muchas teclas.",sHaw:"Nui nā pihi o ka papa pihi.",sEn:"The keyboard has many keys."},
+"raton":{dEs:"The engineer who demonstrated the first computer mouse in 1968 said it just looked like a mouse — the cord was its tail. Spanish agreed instantly: el ratón, tail and all.",dHaw:"ʻIole were stowaways on the first canoes — the Polynesian rat. The computer ʻiole is the second mouse to arrive by vessel and make itself at home.",sEs:"El ratón está junto al teclado.",sHaw:"Aia ka ʻiole ma ka ʻaoʻao o ka papa pihi.",sEn:"The mouse is next to the keyboard."},
+"impresora":{dEs:"Imprimere — to press in. Gutenberg's press pressed letters into paper; la impresora on your desk is that press, shrunk and electrified, still pressing ink into the page.",dHaw:"Paʻi means to print, to strike, to slap — the same paʻi in pahupaʻi kiʻi, the camera. The mīkini paʻi strikes pictures onto paper.",sEs:"La impresora no tiene papel.",sHaw:"ʻAʻohe pepa o ka mīkini paʻi.",sEn:"The printer has no paper."},
+"cuaderno":{dEs:"Quaternus counted the folded sheets: four leaves, eight pages, one cuaderno. Students still carry that Roman counting system into class every day.",dHaw:"Puke is borrowed from “book,” but kākau is pure Hawaiian — writing, tattooing, marking. The puke kākau is where marks become memory.",sEs:"Escribo en el cuaderno.",sHaw:"Kākau au i loko o ka puke kākau.",sEn:"I write in the notebook."},
+"pluma":{dEs:"Quill pens — plumas, feathers — wrote everything from love letters to constitutions for a thousand years. When steel nibs arrived, Spanish kept calling the pen a feather out of respect.",dHaw:"Peni is “pen” in Hawaiian sounds, but Hawaiians kept records long before pens: they carved, they chanted, they wove. The peni added ink to the memory.",sEs:"La pluma escribe bien.",sHaw:"Kākau maikaʻi ka peni.",sEn:"The pen writes well."},
+"audifonos":{dEs:"Audífonos are a word-collage: Latin audire, to hear, welded to Greek phōnē, sound. In Spain they are also called auriculares — little ear things. Two names, one job.",dHaw:"Pepeiao hoʻolohe puts the listening right on the ears. Hoʻolohe is deep listening — the kind you do for a story or a song, not just noise.",sEs:"Los audífonos son para la música.",sHaw:"No ke mele nā pepeiao hoʻolohe.",sEn:"The headphones are for the music."},
+"arbol":{dEs:"Arbor was so important that Latin grew a science from it — arboretum, arboreal. Árbol also names the mast of a ship and the family tree: everything tall that branches.",dHaw:"Lāʻau spans tree, wood, plant, and medicine — because in Hawaiʻi the plant world was the pharmacy. One word for the whole green kingdom and its cures.",sEs:"El árbol da buena sombra.",sHaw:"Hāʻawi ka lāʻau i ka malu maikaʻi.",sEn:"The tree gives good shade."},
+"flor":{dEs:"Flos became flor, fleur in French, fiore in Italian — one Latin flower blooming in every Romance garden. And la flor de la edad is the prime of life: your flowering years.",dHaw:"Pua is a flower and also a child — in genealogy, descendants are pua, blossoms on the family tree. To call a child pua is to call them a bloom.",sEs:"La flor es para ti.",sHaw:"Nou ka pua.",sEn:"The flower is for you."},
+"montana":{dEs:"Montaña also means a heap — una montaña de libros is a mountain of books. From Latin mons came Montana the state, and every montaña that ever piled anything high.",dHaw:"Mauna lives in names you know: Mauna Loa, the long mountain; Mauna Kea, the white one. In Hawaiʻi, mauna are ancestors — places with genealogy, not just height.",sEs:"La montaña es muy alta.",sHaw:"Kiʻekiʻe loa ka mauna.",sEn:"The mountain is very tall."},
+"rio":{dEs:"Rivus shrank from a brook to río, but the family grew: “rival” comes from rivals who shared one stream and fought over its water. Every río has stories on both banks.",dHaw:"Muliwai means the water behind — the river mouth where stream meets sea and fish gather. Rivers in Hawaiʻi run short and steep, from mauna to kai.",sEs:"El río llega al mar.",sHaw:"Hiki ka muliwai i ke kai.",sEn:"The river reaches the sea."},
+"mar":{dEs:"Mare became mar, mer, mare — and “mermaid” is the sea-maid, and a submarine goes under it. Spanish mar is usually el mar, but poets and sailors often say la mar, the sea as mother.",dHaw:"Kai names the sea, the tide, and salt water itself — and kai appears in a hundred place names, because in Hawaiʻi the sea is never far from any sentence.",sEs:"El mar está tranquilo hoy.",sHaw:"Mālie ke kai i kēia lā.",sEn:"The sea is calm today."},
+"playa":{dEs:"A playa is where the land gives up and leans into the sea — Greek plagios, slanting. Every town named Playa marks the spot where the slope meets the water.",dHaw:"Kahakai is where two worlds trade gifts: shells come up, footprints wash away. It is the shore in mele and moʻolelo — the edge where stories begin.",sEs:"La playa está cerca de la casa.",sHaw:"Kokoke ke kahakai i ka hale.",sEn:"The beach is close to the house."},
+"sol":{dEs:"Sol is also the musical note G in Spanish, and in Peru el sol is the money itself. The sun names light, music, and coins — three kinds of gold.",dHaw:"Ka lā is the sun, and lā is also the day it rules. When Hawaiians counted time, they counted lā — suns rising and setting.",sEs:"El sol sale temprano.",sHaw:"Puka ka lā i ke kakahiaka nui.",sEn:"The sun comes up early."},
+"luna":{dEs:"Luna gave us “lunar” and “lunatic” — from the old belief that the moon moved people's minds — and luneta, a little moon of glass. The shining one still shines in all of them.",dHaw:"Mahina names the moon and the month, and Hawaiians farmed and fished by its thirty named nights. Each night of the mahina had a name and a job — the moon was a calendar you could read in the sky.",sEs:"La luna sale de noche.",sHaw:"Puka ka mahina i ka pō.",sEn:"The moon comes out at night."},
+"medicina":{dEs:"From mederi, to heal, came medicina, médico, and “remedy” — the re-healing. The medicina in the bottle is the healer's art, measured out in spoonfuls.",dHaw:"Lāʻau lapaʻau was once gathered from mountain and shore by kāhuna lapaʻau, healing experts. The plant and the healer share the word — the medicine is the knowledge.",sEs:"La medicina es para el dolor.",sHaw:"No ka ʻeha ka lāʻau lapaʻau.",sEn:"The medicine is for the pain."},
+"curita":{dEs:"Curita is a brand name that became the word itself — like “Kleenex” for tissues. Underneath it sits cura, care: the little cure with the caring name.",dHaw:"Pāpale ʻeha: pāpale is a cover, ʻeha is a hurt. A tiny cover for the hurt — the word itself is gentle about the injury.",sEs:"Necesito una curita para el dedo.",sHaw:"Pono iaʻu kahi pāpale ʻeha no ka manamana.",sEn:"I need a bandage for my finger."},
+"termometro":{dEs:"The first thermometers, in the 1600s, were glass tubes of water and air with no numbers at all. Thermē plus metron built the name, and termómetro carried the Greek measuring idea into every home.",dHaw:"Ana wela mirrors the Greek exactly: measure, heat. Two languages on opposite sides of the earth built the same word from the same two ideas.",sEs:"El termómetro mide el calor del cuerpo.",sHaw:"Ana ke ana wela i ka wela o ke kino.",sEn:"The thermometer measures the body's heat."},
+"jabon":{dEs:"Sapo was soap made with fat and ash — the Romans borrowed the recipe and the word from the Germanic north. Jabón softened the p into a b and added the big -ón ending.",dHaw:"Before kopa, Hawaiians bathed in streams and the sea and rubbed their skin with kukui oil. Soap arrived by ship, and kopa — “soap” in Hawaiian sounds — arrived with it.",sEs:"El jabón huele bien.",sHaw:"ʻAʻala maikaʻi ke kopa.",sEn:"The soap smells good."},
+"cepillo":{dEs:"Cepo was also a trap and a set of stocks — a block that grips. The brush grips its bristles the same way. Cepillo de dientes adds the teeth: the little gripping block, aimed at your smile.",dHaw:"Palaki niho is half borrowed, half native: palaki from “brush,” niho the old word for tooth. The palaki niho keeps the niho clean and strong.",sEs:"El cepillo de dientes está en el baño.",sHaw:"Aia ka palaki niho i loko o ka lumi ʻauʻau.",sEn:"The toothbrush is in the bathroom."},
+"crema":{dEs:"Chrisma was an anointing oil — the word behind “chrism.” Crema kept the rubbing-on part and traveled from ceremony to skin care.",dHaw:"ʻAila pale lā is a tiny instruction manual: oil, shield, sun. Hawaiian compound words often work like this — the name tells you what the thing does.",sEs:"La crema solar protege la piel.",sHaw:"Pale ka ʻaila pale lā i ka ʻili.",sEn:"The sunscreen protects the skin."},
+"maleta":{dEs:"Malle in French was a leather trunk for carrying mail. Maleta shrank the mail trunk for one traveler; its little brother maletín is the briefcase.",dHaw:"ʻEke huakaʻi: the journey bag. A huakaʻi is not just a trip — it is a journey with a purpose, the word used for voyages and processions.",sEs:"La maleta está lista.",sHaw:"Mākaukau ka ʻeke huakaʻi.",sEn:"The suitcase is ready."},
+"boleto":{dEs:"Bulla was also the round seal-amulet that Roman children wore. The boleto's ancestor sealed important documents; yours just seals your seat — show it at the door.",dHaw:"Likiki smoothed “ticket” the Hawaiian way — the t became k, and every syllable opened up. Say it: li-ki-ki, quick as a turnstile.",sEs:"El boleto es para el tren.",sHaw:"No ke kaʻaahi ka likiki.",sEn:"The ticket is for the train."},
+"avion":{dEs:"A French engineer, Clément Ader, coined avion in the 1890s from avis, bird, for his bat-like flying machine. The word flew much farther than the machine did.",dHaw:"Mokulele: moku is a ship — and also an island, land that “sails” the sea. A mokulele is the ship that took to the sky, and Hawaiians named it perfectly.",sEs:"El avión llega a las cinco.",sHaw:"Hiki mai ka mokulele i ka hola ʻelima.",sEn:"The airplane arrives at five o'clock."},
+"tren":{dEs:"Trahere, to pull, also gives us “tractor” — and English “train,” the pulled thing. The first trenes were pulled by horses, then by steam; the pulling word never changed.",dHaw:"Kaʻaahi remembers the steam age: the fire vehicle, breathing sparks. Hawaiʻi had sugar trains once — narrow rails carrying cane from the fields to the mill.",sEs:"El tren sale temprano.",sHaw:"Haʻalele ke kaʻaahi i ke kakahiaka.",sEn:"The train leaves early."},
+"mapa":{dEs:"Mappa mundi — the cloth of the world — hung in cathedrals with Jerusalem at its center. Your mapa fits in a pocket now, but it is still the whole world drawn on a surface.",dHaw:"Palapala ʻāina: the land-writing. Hawaiians mapped in chant and place names long before paper — every name on the land is a pin in the oldest map.",sEs:"El mapa muestra la isla.",sHaw:"Hōʻike ka palapala ʻāina i ka mokupuni.",sEn:"The map shows the island."},
+"camara":{dEs:"Camera obscura means “dark room” — artists traced the world through a pinhole of light. Cámara kept the room's name as the room shrank to a box, then to a phone.",dHaw:"Pahupaʻi kiʻi strikes the picture — paʻi is the strike of a printer or a drum. Every click of the camera is a little strike that fixes light into kiʻi, an image.",sEs:"La cámara es nueva.",sHaw:"Hou ka pahupaʻi kiʻi.",sEn:"The camera is new."},
+"hotel":{dEs:"Hospes meant both host and guest — the two sides of hospitality in one Latin word. Hotel, hostel, hospital, and hospice are all its children: places that take people in.",dHaw:"Hōkele checked into Hawaiian and never left — some borrowed words become kamaʻāina, locals. It keeps its English bones and wears a Hawaiian accent.",sEs:"El hotel está junto a la playa.",sHaw:"Aia ka hōkele ma ka ʻaoʻao o ke kahakai.",sEn:"The hotel is next to the beach."},
+"perro":{dEs:"Perro is one of Spanish's great mysteries — it replaced the Latin can, which survives in “canine” and in the Canary Islands, named for their dogs. Nobody knows where perro came from; the friendly-growl theory is just the favorite.",dHaw:"ʻĪlio sailed to Hawaiʻi with the first voyagers, treasured passengers on the canoes. They appear in old moʻolelo as guardians and friends — the word is as old as the islands' people.",sEs:"El perro es mi amigo.",sHaw:"He hoaaloha ka ʻīlio.",sEn:"The dog is a friend."},
+"gato":{dEs:"Cattus may have come from an African word for the wild cat that Rome tamed. Gato also names a car jack in Spanish — cats get blamed for many things.",dHaw:"Pōpoki is said to come from sailors calling “poor pussy” to the ship's cats — the call softened, voyage by voyage, into a Hawaiian name.",sEs:"El gato duerme en el sofá.",sHaw:"Moe ka pōpoki ma luna o ka noho lōʻihi.",sEn:"The cat sleeps on the sofa."},
+"pajaro":{dEs:"Passer, the sparrow, grew into pájaro for every bird there is — and in some places un pájaro is also a sly character. The sparrow's name learned to fly everywhere.",dHaw:"Manu flies across Polynesia unchanged — Tahitian manu, Samoan manu, Māori manu. Birds and words crossed the same ocean.",sEs:"El pájaro canta en el árbol.",sHaw:"Mele ka manu ma luna o ka lāʻau.",sEn:"The bird sings in the tree."},
+"pez":{dEs:"Piscis is the zodiac fish, and piscina — the swimming pool — was first a fish pond in Latin. Pez is the fish still in the water; its twin pescado is the fish already caught for dinner.",dHaw:"Iʻa covers every fish in the sea — and Hawaiians named hundreds of them, one by one. The little word iʻa is the door to a whole library of names.",sEs:"El pez nada en el mar.",sHaw:"ʻAu ka iʻa i ke kai.",sEn:"The fish swims in the sea."},
+"caballo":{dEs:"Caballus was the plain work horse; the noble word equus survives in “equestrian.” Spanish chose the worker. And caballero, a gentleman, is literally a horseman — manners rode in on a caballo.",dHaw:"Lio arrived with the first horses in the early 1800s, and paniolo — Hawaiian cowboys — were riding before the American West had cowboys of its own. Lio and paniolo grew up together.",sEs:"El caballo corre rápido.",sHaw:"Holo wikiwiki ka lio.",sEn:"The horse runs fast."},
+"vaca":{dEs:"Vacca gives us “vaccine” — the first vaccine came from cowpox, the cow's disease, and Edward Jenner named his cure after the cow. La vaca protects us in two ways.",dHaw:"Pipi comes from “beef” — first the ships' salted beef, then the cattle themselves. Paniolo country grew up around the pipi, from Waimea's green hills on down.",sEs:"La vaca está en el campo.",sHaw:"Aia ka pipi ma ke kula.",sEn:"The cow is in the field."},
+"tortuga":{dEs:"The Tartarus story is an old guess: the tortoise seemed to rise from the edge of the underworld, slow and ancient. Sailors once mistook giant tortoises for rocks — the tortuga has been surprising people for centuries.",dHaw:"Honu are ʻaumakua — family guardians — and they appear in the Kumulipo, the great creation chant. A honu resting on the beach is not a photo prop; it is an elder.",sEs:"La tortuga nada despacio.",sHaw:"ʻAu mālie ka honu.",sEn:"The turtle swims slowly."},
+"mariposa":{dEs:"María-pósate melted into mariposa in children's mouths — a word built by play. The butterfly carries souls in old stories, too: Greek psychē means both soul and butterfly.",dHaw:"Lele, to fly, lives inside pulelehua — the word lifts off the tongue the way the butterfly lifts off the flower.",sEs:"La mariposa es amarilla.",sHaw:"Melemele ka pulelehua.",sEn:"The butterfly is yellow."}
+};
+
 const byId = {};
-WORDS.forEach(w => byId[w[0]] = { id:w[0], emo:w[1], en:w[2], es:w[3], haw:w[4], storyEs:w[5], storyHaw:w[6] });
+WORDS.forEach(w => { const m = MORE[w[0]] || {}; byId[w[0]] = { id:w[0], emo:w[1], en:w[2], es:w[3], haw:w[4], storyEs:w[5], storyHaw:w[6], deepEs:m.dEs||"", deepHaw:m.dHaw||"", sentEs:m.sEs||"", sentHaw:m.sHaw||"", sentEn:m.sEn||"" }; });
 const POOL = WORDS.map(w => w[0]);
 
 /* perimeter cells of a 6x6 grid, clockwise from top-left */
@@ -300,6 +431,7 @@ const DIE_FACES = ["⚀","⚁","⚂","⚃","⚄","⚅"];
 let lang = "es";
 let cardIds = [], loopIds = [], beans = new Set();
 let pos = 0, calledId = null, rolling = false, won = false, sheetWordId = null;
+let winWordId = null, storyDeep = false;
 
 const boardEl = document.getElementById("board");
 const statusEl = document.getElementById("status");
@@ -362,10 +494,15 @@ function noiseClick(t0, dur, vol, freq){
   } catch(e) { /* ignore */ }
 }
 
-/* one dice "clack": a sharp plastic click layered over a low woody knock */
+/* one dice "clack": two dice knocking together — PURE percussion, no
+   pitched oscillator at all. A bright plastic click layered over a
+   duller, lower knock, both short bursts of filtered noise. (The old
+   version slid a triangle tone down from ~230Hz to 115Hz under every
+   click; that descending pitch is exactly what made the roll sound
+   like a video-game power-down instead of dice on a table.) */
 function diceClack(t0, vol){
-  noiseClick(t0, 0.025, vol, 1900 + Math.random() * 1600);
-  tone(185 + Math.random() * 75, t0, 0.06, "triangle", vol * 0.5, 115);
+  noiseClick(t0, 0.018, vol, 2100 + Math.random() * 1700);
+  noiseClick(t0 + 0.004, 0.035, vol * 0.55, 620 + Math.random() * 380);
 }
 
 /* dice thrown on a table: ~1s of clatter that starts dense and strong,
@@ -386,11 +523,10 @@ function sfxDice(){
     dt += 0.085 + Math.random() * 0.045;
     vol *= 0.86;
   }
-  /* settling: one lone click, then the final soft tap on the table */
+  /* settling: one lone click, then the final soft knock on the table —
+     noise only, no descending tone */
   diceClack(t + dt + 0.10, vol * 0.8);
-  const tapT = t + dt + 0.26;
-  noiseClick(tapT, 0.02, 0.10, 900 + Math.random() * 400);
-  tone(150, tapT, 0.09, "triangle", 0.13, 95);
+  noiseClick(t + dt + 0.26, 0.045, 0.16, 460 + Math.random() * 220);
 }
 
 /* one soft pop per board space as the token hops */
@@ -445,10 +581,12 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.fl
 function stripArt(w){ return w.replace(/^(el|la|los|las|ka|ke|nā)\s+/,""); }
 function wordOf(w){ return lang==="es" ? w.es : w.haw; }
 function storyOf(w){ return lang==="es" ? w.storyEs : w.storyHaw; }
+function deepOf(w){ return lang==="es" ? w.deepEs : w.deepHaw; }
+function sentOf(w){ return lang==="es" ? w.sentEs : w.sentHaw; }
 function enClean(w){ const s = w.en.replace(/^the /,""); return s.charAt(0).toUpperCase()+s.slice(1); }
 
 function newGame(){
-  beans = new Set(); won = false; calledId = null; sheetWordId = null; pos = 0;
+  beans = new Set(); won = false; calledId = null; sheetWordId = null; winWordId = null; pos = 0;
   cardIds = shuffle(POOL).slice(0,9);
   const extras = shuffle(POOL.filter(id => !cardIds.includes(id))).slice(0,11);
   loopIds = shuffle(cardIds.concat(extras));
@@ -542,6 +680,21 @@ function roll(){
   }, 950);
 }
 
+/* Fill the teaching sheet for one word and reset its extras: the short
+   Word Story is always the default view, More starts closed, and the
+   sentence box starts hidden. */
+function fillSheet(w){
+  sheetWordId = w.id;
+  document.getElementById("shEmo").textContent = w.emo;
+  document.getElementById("shWord").textContent = wordOf(w);
+  document.getElementById("shEn").textContent = enClean(w);
+  storyDeep = false;
+  document.getElementById("shStory").textContent = storyOf(w);
+  document.getElementById("storyLabel").textContent = "📖 WORD STORY";
+  document.getElementById("moreBtn").textContent = "📚 More";
+  document.getElementById("sentBox").classList.remove("show");
+}
+
 function land(){
   calledId = loopIds[pos];
   sheetWordId = calledId;
@@ -549,10 +702,7 @@ function land(){
   if (spaces[pos]) spaces[pos].classList.add("landed");
   const w = byId[calledId];
   const idx = cardIds.indexOf(calledId);
-  document.getElementById("shEmo").textContent = w.emo;
-  document.getElementById("shWord").textContent = wordOf(w);
-  document.getElementById("shEn").textContent = enClean(w);
-  document.getElementById("shStory").textContent = storyOf(w);
+  fillSheet(w);
   const verdict = document.getElementById("shVerdict");
   boardEl.querySelectorAll(".tile").forEach(t => t.classList.remove("pulse"));
   if (idx >= 0 && !beans.has(idx)) {
@@ -598,11 +748,7 @@ function tapTile(idx, tileEl){
   const id = cardIds[idx];
   if (!id) return;
   const w = byId[id];
-  sheetWordId = id;
-  document.getElementById("shEmo").textContent = w.emo;
-  document.getElementById("shWord").textContent = wordOf(w);
-  document.getElementById("shEn").textContent = enClean(w);
-  document.getElementById("shStory").textContent = storyOf(w);
+  fillSheet(w);
   const verdict = document.getElementById("shVerdict");
   if (beans.has(idx)) {
     verdict.textContent = "🫘 Bean down — you have this one!";
@@ -618,12 +764,23 @@ function checkWin(){
   for (const line of LINES) {
     if (line.every(i => beans.has(i))) {
       won = true;
+      /* The winning word is the one whose bean just completed the line —
+         the sheet is showing it right now. The win popup teaches it too,
+         exactly like every roll does (Andy's rule, Jan 1, 2027). */
+      winWordId = sheetWordId;
       const tiles = boardEl.querySelectorAll(".tile");
       line.forEach(i => tiles[i].classList.add("winline"));
       setTimeout(() => {
         document.getElementById("winLang").textContent = lang === "es"
           ? "🇪🇸 Spanish card — ¡bien hecho!"
           : "🌺 Hawaiian card — mahalo for playing!";
+        const ww = winWordId ? byId[winWordId] : null;
+        if (ww) {
+          document.getElementById("winEmo").textContent = ww.emo;
+          document.getElementById("winWord").textContent = wordOf(ww);
+          document.getElementById("winEn").textContent = enClean(ww);
+          document.getElementById("winStory").textContent = storyOf(ww);
+        }
         document.getElementById("winWrap").classList.add("open");
         startFireworks();
         sfxWin();
@@ -633,12 +790,13 @@ function checkWin(){
   }
 }
 
-function speak(){
-  if (!sheetWordId) return;
-  const w = byId[sheetWordId];
-  if (!w) return;
+/* One speech path for everything spoken aloud: a single word (Hear it)
+   or a full sentence (Say it in a sentence), in the current card
+   language, with the Hawaiian voice picked when one exists. */
+function speakText(text){
+  if (!text) return;
   try {
-    const u = new SpeechSynthesisUtterance(wordOf(w));
+    const u = new SpeechSynthesisUtterance(text);
     if (lang === "es") {
       u.lang = "es-ES";
     } else {
@@ -650,7 +808,34 @@ function speak(){
     speechSynthesis.speak(u);
   } catch(e) { /* speech not available */ }
 }
+function speak(){
+  if (!sheetWordId) return;
+  const w = byId[sheetWordId];
+  if (!w) return;
+  speakText(wordOf(w));
+}
 document.getElementById("hearBtn").addEventListener("click", speak);
+document.getElementById("moreBtn").addEventListener("click", () => {
+  const w = byId[sheetWordId];
+  if (!w) return;
+  storyDeep = !storyDeep;
+  document.getElementById("shStory").textContent = storyDeep ? deepOf(w) : storyOf(w);
+  document.getElementById("storyLabel").textContent = storyDeep ? "📖 THE DEEPER STORY" : "📖 WORD STORY";
+  document.getElementById("moreBtn").textContent = storyDeep ? "📖 Less" : "📚 More";
+});
+document.getElementById("sentBtn").addEventListener("click", () => {
+  const w = byId[sheetWordId];
+  if (!w) return;
+  const s = sentOf(w);
+  document.getElementById("shSent").textContent = s;
+  document.getElementById("shSentEn").textContent = w.sentEn;
+  document.getElementById("sentBox").classList.add("show");
+  speakText(s);
+});
+document.getElementById("winHearBtn").addEventListener("click", () => {
+  const w = winWordId ? byId[winWordId] : null;
+  if (w) speakText(wordOf(w));
+});
 document.getElementById("closeSheetBtn").addEventListener("click", () => sheetWrap.classList.remove("open"));
 sheetWrap.addEventListener("click", e => { if (e.target === sheetWrap) sheetWrap.classList.remove("open"); });
 rollBtn.addEventListener("click", roll);
