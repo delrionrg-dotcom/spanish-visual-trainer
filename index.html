@@ -921,7 +921,7 @@
             const isSel = matchSelectedSymbol === item.id;
             const btn = document.createElement("button");
             btn.disabled = isDone;
-            btn.className = `card-pop w-full h-11 rounded-xl border-2 flex items-center justify-center p-0.5 bg-white overflow-hidden ${isDone ? "border-emerald-200 bg-emerald-50 opacity-40" : isSel ? "border-slate-900 bg-amber-300 ring-2 ring-amber-400" : "border-slate-200 bg-slate-50"}`;
+            btn.className = `card-pop w-full h-16 rounded-xl border-2 flex items-center justify-center p-0.5 bg-white overflow-hidden ${isDone ? "border-emerald-200 bg-emerald-50 opacity-40" : isSel ? "border-slate-900 bg-amber-300 ring-2 ring-amber-400" : "border-slate-200 bg-slate-50"}`;
             btn.innerHTML = item.svg;
             btn.addEventListener("click", () => { matchSelectedSymbol = item.id; checkMatchSelection(); });
             colSym.appendChild(btn);
@@ -933,7 +933,7 @@
             const isSel = matchSelectedTarget === item.id;
             const btn = document.createElement("button");
             btn.disabled = isDone;
-            btn.className = `card-pop w-full h-11 px-1.5 rounded-xl border-2 text-[11px] font-bold text-center leading-tight flex items-center justify-center ${isDone ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-40 line-through" : isSel ? "border-slate-900 bg-amber-300 text-slate-950 ring-2 ring-amber-400" : "border-slate-200 bg-slate-50 text-slate-800"}`;
+            btn.className = `card-pop w-full h-16 px-1.5 rounded-xl border-2 text-[11px] font-bold text-center leading-tight flex items-center justify-center ${isDone ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-40 line-through" : isSel ? "border-slate-900 bg-amber-300 text-slate-950 ring-2 ring-amber-400" : "border-slate-200 bg-slate-50 text-slate-800"}`;
             btn.textContent = getTargetWord(item);
             btn.addEventListener("click", () => { matchSelectedTarget = item.id; checkMatchSelection(); });
             colTarget.appendChild(btn);
@@ -945,7 +945,7 @@
             const isSel = matchSelectedBase === item.id;
             const btn = document.createElement("button");
             btn.disabled = isDone;
-            btn.className = `card-pop w-full h-11 px-1.5 rounded-xl border-2 text-[11px] font-bold text-center leading-tight flex items-center justify-center ${isDone ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-40 line-through" : isSel ? "border-slate-900 bg-amber-300 text-slate-950 ring-2 ring-amber-400" : "border-slate-200 bg-slate-50 text-slate-800"}`;
+            btn.className = `card-pop w-full h-16 px-1.5 rounded-xl border-2 text-[11px] font-bold text-center leading-tight flex items-center justify-center ${isDone ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-40 line-through" : isSel ? "border-slate-900 bg-amber-300 text-slate-950 ring-2 ring-amber-400" : "border-slate-200 bg-slate-50 text-slate-800"}`;
             btn.textContent = getBaseWord(item);
             btn.addEventListener("click", () => { matchSelectedBase = item.id; checkMatchSelection(); });
             colBase.appendChild(btn);
